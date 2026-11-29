@@ -251,7 +251,7 @@ function vCourses(){
 }
 function vCourse(c){
   const est=estimated(c.items.filter(i=>i.bought)), tot=spent(c.items), n=c.items.filter(i=>i.bought).length;
-  const models=db.models.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const models=db.models.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
   return `<div class="actions"><button data-act="closeCourse">← Retour</button></div>
   <div class="card">
     <h2>${PERIODS[c.period]} · ${fdate(c.date)}</h2>
@@ -280,7 +280,7 @@ function vModeles(){
   if(ui.modelId){const m=db.models.find(x=>x.id===ui.modelId);if(m)return vModel(m);ui.modelId=null}
   return `<div class="actions"><button class="pri" data-act="newModel">+ Nouveau modèle</button></div>
   <p class="muted">Un modèle est une liste réutilisable : créez une course à partir de lui sans rien ressaisir.</p>
-  ${db.models.map(m=>`<div class="card"><div class="row" style="border:0;padding:0"><div class="grow" style="cursor:pointer" data-act="openModel" data-id="${m.id}"><b>${esc(m.name)}</b><div class="muted">${esc(MKIND[m.kind]||'')} · ${m.items.length} produit(s) · estimé ${money(estimated(m.items))}</div></div><button class="sm pri" data-act="fromModel" data-id="${m.id}" data-period="${periodOf(m)}">Nouvelle course</button></div></div>`).join('')||'<div class="card empty">Aucun modèle.</div>'}`;
+  ${db.models.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(m=>`<div class="card"><div class="row" style="border:0;padding:0"><div class="grow" style="cursor:pointer" data-act="openModel" data-id="${m.id}"><b>${esc(m.name)}</b><div class="muted">${esc(MKIND[m.kind]||'')} · ${m.items.length} produit(s) · estimé ${money(estimated(m.items))}</div></div><button class="sm pri" data-act="fromModel" data-id="${m.id}" data-period="${periodOf(m)}">Nouvelle course</button></div></div>`).join('')||'<div class="card empty">Aucun modèle.</div>'}`;
 }
 function vModel(m){
   return `<div class="actions"><button data-act="closeModel">← Retour</button></div>
