@@ -519,13 +519,15 @@ function setField(el){
   else if(d.set==='filter'){ui.filter[d.f]=v}
   save();render();
 }
+function madaTrialBanner(){const r=madaGate.record;if(!r||madaGate.locked||!madaGate.valid)return '';const exp=Date.parse(r.expiresAt||'');if(!exp)return '';const ms=exp-Date.now();if(ms<=0)return '';const hrs=Math.ceil(ms/3600000);const text=r.kind==='trial'?'Essai gratuit : '+(hrs>24?Math.ceil(hrs/24)+' jour(s)':hrs+' heure(s)')+' restant(s). Pense à acheter une licence.':'Licence active · validation offline autorisée 48 h après la dernière vérification.';return '<div class="card warn" style="border-color:var(--warn)"><b>'+esc(text)+'</b><button class="sm" style="margin-top:8px" onclick="madaGateLicensePrompt()">Acheter / activer une licence</button></div>'}
+async function madaGateLicensePrompt(){const code=prompt('Saisis ton code de licence AppForge :');if(!code)return;try{await madaGateActivate(code);await madaGateValidateOnline();toast('Licence activée.')}catch(e){toast(e.message||'Activation impossible')}}
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
   document.querySelectorAll('.side-link').forEach(b=>b.classList.toggle('active',b.dataset.v===ui.tab));
   const V={accueil:vAccueil,courses:vCourses,modeles:vModeles,historique:vHistorique,budget:vBudget,stocks:vStocks,catalogue:vCatalogue,rapports:vRapports,guide:vGuide,reglages:vReglages};
   try{
     if(typeof V[ui.tab]!=='function')throw new Error('Vue inconnue : '+ui.tab);
-    $('#app').innerHTML=bannerBackup()+V[ui.tab]();
+    $('#app').innerHTML= madaTrialBanner()+bannerBackup()+V[ui.tab]();
     if(ui.tab==='reglages')madaCloudRenderSecureLabel();
     applyBranding();
   }catch(error){
