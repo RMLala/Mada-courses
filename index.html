@@ -660,13 +660,15 @@ function quickCreateModal(){
  if(ui.quickProduct)return '<div class="qc-overlay"><div class="qc-card"><h2>Nouveau produit</h2><p>Ajout au catalogue et à la course.</p><label>Nom<input id="qcProductName" maxlength="80"></label><label>Catégorie<select id="qcProductCat">'+cats().map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label><label>Unité<input id="qcProductUnit" value="pièce"></label><label>Prix estimé<input id="qcProductPrice" type="number" min="0" value="0"></label><div class="qc-actions"><button data-act="quickCancel">Annuler</button><button class="pri" data-act="quickSaveProduct">Créer et ajouter</button></div></div></div>';
  return '';
 }
+function madaLockBanner(){const a=madaBusinessAccess();if(a.ok)return '';return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(a.reason)+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>'}
+
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
   document.querySelectorAll('.side-link').forEach(b=>b.classList.toggle('active',b.dataset.v===ui.tab));
   const V={accueil:vAccueil,courses:vCourses,modeles:vModeles,historique:vHistorique,budget:vBudget,stocks:vStocks,catalogue:vCatalogue,rapports:vRapports,guide:vGuide,reglages:vReglages};
   try{
     if(typeof V[ui.tab]!=='function')throw new Error('Vue inconnue : '+ui.tab);
-    $('#app').innerHTML=bannerBackup()+V[ui.tab]()+quickCreateModal();
+    $('#app').innerHTML=bannerBackup()+madaLockBanner()+V[ui.tab]()+quickCreateModal();
     if(ui.tab==='reglages'){madaCloudRenderSecureLabel();madaRefreshLicenseStatus();madaRefreshBiometricCapability();}
     applyTheme();applyBranding();applyLanguage();
   }catch(error){
