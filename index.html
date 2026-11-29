@@ -562,7 +562,7 @@ function madaBusinessAccess(){try{const raw=localStorage.getItem(MADA_CLOUD_RECO
 function madaBusinessGuard(){const a=madaBusinessAccess();if(a.ok)return true;toast(a.reason);return false}
 
 function act(a,d){
-  if(!['exportJSON','exportCSV','dismissBackup'].includes(a)&&!madaBusinessGuard())return;
+  if(!['exportJSON','exportCSV','dismissBackup','tab','quickCancel'].includes(a)&&!madaBusinessGuard())return;
   switch(a){
     case 'tab': ui.tab=d.v; ui.courseId=null; ui.modelId=null; document.body.classList.remove('menu-open'); break;
     case 'menuToggle': document.body.classList.toggle('menu-open'); break;
