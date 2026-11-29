@@ -664,21 +664,42 @@ function render(){
   }
 }
 
+/* ---------- Verrouillage après expiration licence/essai ---------- */
+function madaTrialExpiredLocally(){
+ try{const raw=localStorage.getItem(MADA_CLOUD_RECORD_KEY);if(!raw)return false;const rec=JSON.parse(raw);if(!rec||!rec.expiresAt)return false;return Date.now()>=Date.parse(rec.expiresAt)}catch{return false}
+}
+function madaExpiredGateMessage(){return 'Essai 72 h terminé. Les fonctions de gestion sont verrouillées. Seule la sauvegarde/export reste disponible. Active une licence AppForge pour continuer.'}
+function madaFeatureActionAllowed(action,d){
+ const safe=['tab','menuToggle','menuClose','exportJSON','dismissBackup'];
+ if(safe.includes(action))return true;
+ if(action==='tab'&&d?.v==='reglages')return true;
+ return false;
+}
+function madaShowExpiredGate(){
+ if(document.getElementById('mada-expired-gate'))return;
+ const box=document.createElement('div');box.id='mada-expired-gate';box.className='card warn';
+ box.innerHTML='<h2>Essai 72 h terminé</h2><p>'+madaExpiredGateMessage()+'</p><button class="pri" data-act="tab" data-v="reglages">Activer une licence</button><button data-act="exportJSON">Sauvegarder mes données</button>';
+ const app=document.getElementById('app');if(app)app.prepend(box);
+}
 /* ---------- événements ---------- */
 document.addEventListener('click',e=>{
   const sec=e.target.closest('[data-sec]');if(sec){(async()=>{try{const action=sec.dataset.sec;if(action==='saveBrand'){const name=document.getElementById('appNameInput').value.trim();if(!name)throw Error('Nom obligatoire.');db.settings.appName=name.slice(0,32);const file=document.getElementById('brandPhotoInput').files[0];if(file)await new Promise((resolve,reject)=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024)return reject(Error('Image invalide : 2 Mo maximum.'));const r=new FileReader();r.onerror=()=>reject(Error('Lecture impossible'));r.onload=()=>{db.settings.brandPhoto=String(r.result);resolve()};r.readAsDataURL(file)});save();applyBranding();toast('Personnalisation enregistrée.')}else if(action==='language'){const lang=sec.dataset.lang;if(!['fr','mg'].includes(lang))throw Error('Langue invalide.');db.settings.language=lang;save();render();toast(lang==='mg'?'Fiteny Malagasy voafidy.':'Langue française sélectionnée.')}else if(action==='theme'){const t=sec.dataset.theme;if(!['auto','light','dark','forest','royal','rose'].includes(t))throw Error('Thème invalide.');db.settings.theme=t;save();applyTheme();toast('Thème appliqué : '+t)}else if(action==='clearBrand'){db.settings.brandPhoto='';save();applyBranding();toast('Photo réinitialisée.')}else if(action==='savePin'){const a=document.getElementById('pinNew').value,b=document.getElementById('pinConfirm').value;if(!/^\d{4,8}$/.test(a)||a!==b)throw Error('PIN invalide ou confirmation différente.');db.settings.pinSalt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();db.settings.pinHash=await pinDigest(a,db.settings.pinSalt);db.settings.pinEnabled=true;save();toast('PIN activé.')}else if(action==='disablePin'){db.settings.pinEnabled=false;db.settings.biometricEnabled=false;save();toast('Verrouillage désactivé.')}else if(action==='testBiometric'){if(!db.settings.pinHash)throw Error('Configure d’abord un PIN.');if(window.AndroidBridge?.authenticateBiometric)AndroidBridge.authenticateBiometric();else toast('Biométrie disponible uniquement dans l’application Android.')} }catch(err){toast(err.message||'Erreur de sécurité.')}})();return;}
   const el=e.target.closest('[data-act]');
   if(!el)return;
+  if(madaTrialExpiredLocally()&&!madaFeatureActionAllowed(el.dataset.act,el.dataset)){e.preventDefault();madaShowExpiredGate();toast(madaExpiredGateMessage());return;}
   act(el.dataset.act,el.dataset);
   save();render();
 });
 document.addEventListener('change',e=>{
+  if(madaTrialExpiredLocally()&&e.target.dataset&&e.target.dataset.set){e.preventDefault();madaShowExpiredGate();toast(madaExpiredGateMessage());render();return;}
+  if(madaTrialExpiredLocally()&&(e.target.id==='pinEnabled'||e.target.id==='biometricEnabled'||e.target.id==='brandPhotoInput')){e.preventDefault();madaShowExpiredGate();toast(madaExpiredGateMessage());return;}
   if(e.target.dataset&&e.target.dataset.set)setField(e.target);
   if(e.target.id==='pinEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Crée d’abord un PIN.')}else{db.settings.pinEnabled=e.target.checked;save()}}
   if(e.target.id==='biometricEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Configure d’abord un PIN avant la biométrie.')}else{db.settings.biometricEnabled=e.target.checked;save()}}
   if(e.target.id==='brandPhotoInput'&&e.target.files[0])applyBrandPhoto(e.target.files[0]);
 });
 document.addEventListener('input',e=>{
+ if(madaTrialExpiredLocally()&&e.target.dataset&&e.target.dataset.set){e.preventDefault();madaShowExpiredGate();toast(madaExpiredGateMessage());return;}
  const el=e.target;if(el.matches('[data-set="item"][data-f="qty"],[data-set="item"][data-f="price"]')){const id=el.dataset.iid,o=owner(el.dataset.kind,el.dataset.owner),it=o?.items.find(x=>x.id===id);if(it){const q=num(document.querySelector('[data-iid="'+id+'"][data-f="qty"]')?.value??it.qty),p=num(document.querySelector('[data-iid="'+id+'"][data-f="price"]')?.value??it.price??0),b=!!document.querySelector('[data-iid="'+id+'"][data-f="bought"]')?.checked,total=document.querySelector('[data-line-total="'+id+'"]');if(total)total.textContent=money(b?q*p:0)}}
  if(el.id==='n_name'){const p=(db.products||[]).find(x=>x.name.toLocaleLowerCase('fr')===el.value.trim().toLocaleLowerCase('fr'));if(p){$('#n_unit').value=p.unit;$('#n_est').value=p.ref||0;$('#n_cat').value=p.cat;$('#productMatchHint').textContent='Produit existant reconnu : '+p.name}else if($('#productMatchHint'))$('#productMatchHint').textContent='Saisie libre.'}
 });
