@@ -674,7 +674,7 @@ async function madaGateBoot(){
  }catch(e){madaGate.reason=e.message||madaGate.reason}
  madaGate.valid=false;madaGate.locked=true;madaGateOverlay();
 }
-document.addEventListener('click',e=>{if(!madaGate.locked)return;const action=e.target.closest('[data-act]')?.dataset.act,cloud=e.target.closest('[data-cloud]')?.dataset.cloud;const allowed=action==='exportJSON'||action==='backup'||cloud==='trial'||cloud==='activate';if(!allowed){e.preventDefault();e.stopImmediatePropagation();return;}},true);
+document.addEventListener('click',e=>{if(!madaGate.locked)return;const target=e.target.closest('#madaGateTrial,#madaGateValidate,#madaGateLicense,#madaGateBackup');if(target)return;const action=e.target.closest('[data-act]')?.dataset.act,cloud=e.target.closest('[data-cloud]')?.dataset.cloud;const allowed=action==='exportJSON'||action==='backup'||cloud==='trial'||cloud==='activate';if(!allowed){e.preventDefault();e.stopImmediatePropagation();return;}},true);
 window.addEventListener('online',()=>{if(madaGate.locked)madaGateValidateOnline().catch(e=>madaGateError(e.message))});
 /* ---------- démarrage ---------- */
 const PRIMARY=TABS.filter(x=>['accueil','courses','budget'].includes(x[0]));
@@ -686,7 +686,8 @@ render();
 applyBranding();
 document.getElementById('unlockPinBtn').addEventListener('click',verifyPin);
 document.getElementById('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')verifyPin()});
-showPinLock();\nsetTimeout(()=>madaGateBoot().catch(e=>{madaGate.reason=e.message;madaGateOverlay()}),0);
+showPinLock();
+setTimeout(()=>madaGateBoot().catch(e=>{madaGate.reason=e.message;madaGateOverlay()}),0);
 </script>
 </body>
 </html>
