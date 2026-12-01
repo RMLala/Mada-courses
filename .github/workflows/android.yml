@@ -1,4 +1,5 @@
 name: Android build
+# R3 premium pink compact UI build verification
 
 on:
   push:
