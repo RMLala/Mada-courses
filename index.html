@@ -904,3 +904,61 @@ nav button.on,.side-link.active,.menu-head{background:var(--soft)!important}
 .lbl,.muted,.kpi small,header small{color:var(--muted)!important}
 @media(max-width:480px){.card{box-shadow:none!important}}
 </style>
+
+<style id="r6-dark-neutral-correction">
+:root[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#080a0d!important;
+ --card:#14171b!important;
+ --text:#f2f4f6!important;
+ --muted:#a2aab4!important;
+ --accent:#c5cbd3!important;
+ --soft:#242a31!important;
+ --danger:#ff727e!important;
+ --line:#30363e!important;
+ --warn:#e8b969!important;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] nav,
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] .app-header,
+:root[data-theme="dark"] .side-menu,
+:root[data-theme="dark"] .menu-head,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .kpi,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] .product-add,
+:root[data-theme="dark"] .product-line,
+:root[data-theme="dark"] .pin-box{background-color:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .kpi,
+:root[data-theme="dark"] .product-line,
+:root[data-theme="dark"] .product-add{background-color:var(--card)!important}
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] .brand-copy h1,
+:root[data-theme="dark"] .app-header .menu-trigger,
+:root[data-theme="dark"] .app-header .header-settings,
+:root[data-theme="dark"] nav button,
+:root[data-theme="dark"] nav button.on{color:var(--text)!important}
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea{background-color:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] button.pri{background:#3b4652!important;color:#fff!important;border-color:#3b4652!important}
+:root[data-theme="dark"] .theme-choice.active{outline:2px solid #aeb7c1!important;outline-offset:1px;background:#252b32!important}
+:root[data-theme="dark"] .theme-swatch{border-color:#4b535d!important}
+:root[data-theme="dark"] .brand-mark{background:linear-gradient(140deg,#303841,#15191e)!important;color:#f2f4f6!important}
+:root[data-theme="dark"] .lbl,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] header small,
+:root[data-theme="dark"] .kpi small{color:var(--muted)!important}
+@media(prefers-color-scheme:dark){
+:root[data-theme="auto"]{--bg:#080a0d!important;--card:#14171b!important;--text:#f2f4f6!important;--muted:#a2aab4!important;--accent:#c5cbd3!important;--soft:#242a31!important;--danger:#ff727e!important;--line:#30363e!important;--warn:#e8b969!important}
+:root[data-theme="auto"] h1,:root[data-theme="auto"] h2,:root[data-theme="auto"] h3,:root[data-theme="auto"] .brand-copy h1,:root[data-theme="auto"] nav button{color:var(--text)!important}
+}
+</style>
