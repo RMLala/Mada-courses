@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TEST_INSTALLATION_ID="00000000-0000-4000-8000-00000000a202"
+          TEST_INSTALLATION_ID="audit-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$(date +%s%N)"
           trial=$(curl --silent --show-error --fail -X POST "$WORKER_URL/v1/trial" -H "Content-Type: application/json" -d "{\"productId\":\"MADACOURSES\",\"installationId\":\"$TEST_INSTALLATION_ID\"}")
           echo "$trial" | jq -e '.token and .cloudAccess.token and .expiresAt' >/dev/null || { echo "::error::Essai MADACOURSES ou jeton Cloud non délivré"; exit 1; }
           token=$(echo "$trial" | jq -r '.token')
