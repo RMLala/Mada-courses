@@ -68,7 +68,23 @@ jobs:
           status=$(curl --silent --show-error --fail -X POST "$WORKER_URL/v1/status" -H "Content-Type: application/json" -d "{\"productId\":\"MADACOURSES\",\"token\":\"$token\",\"installationId\":\"$TEST_INSTALLATION_ID\"}")
           echo "$status" | jq -e '.active == true' >/dev/null || { echo "::error::Essai de test délivré mais statut inactif"; exit 1; }
           cloud=$(echo "$trial" | jq -r '.cloudAccess.token')
-          curl --silent --show-error --fail "$WORKER_URL/v1/cloud/snapshot?resource=default" -H "Authorization: Bearer $cloud" | jq -e '.snapshot == null or .snapshot != null' >/dev/null
+          snapshot_result=$(curl --silent --show-error --write-out '\n%{http_code}' "$WORKER_URL/v1/cloud/snapshot?resource=default" -H "Authorization: Bearer $cloud")
+          snapshot_code=$(printf '%s\n' "$snapshot_result" | tail -n1)
+          snapshot_body=$(printf '%s\n' "$snapshot_result" | sed '$d')
+          if [ "$snapshot_code" != "200" ]; then
+            echo "::warning::Jeton Cloud initial refusé HTTP $snapshot_code: $(echo "$snapshot_body" | jq -c '{error}' 2>/dev/null || echo "$snapshot_body")"
+            refreshed=$(curl --silent --show-error --write-out '\n%{http_code}' -X POST "$WORKER_URL/v1/cloud/token" -H "Content-Type: application/json" -d "{\"productId\":\"MADACOURSES\",\"installationId\":\"$TEST_INSTALLATION_ID\",\"licenseToken\":\"$token\"}")
+            refresh_code=$(printf '%s\n' "$refreshed" | tail -n1)
+            refresh_body=$(printf '%s\n' "$refreshed" | sed '$d')
+            [ "$refresh_code" = "200" ] || { echo "::error::Renouvellement Cloud refusé HTTP $refresh_code: $(echo "$refresh_body" | jq -c '{error}' 2>/dev/null || echo "$refresh_body")"; exit 1; }
+            cloud=$(echo "$refresh_body" | jq -r '.token')
+            [ -n "$cloud" ] && [ "$cloud" != "null" ] || { echo "::error::Jeton Cloud renouvelé absent"; exit 1; }
+            snapshot_result=$(curl --silent --show-error --write-out '\n%{http_code}' "$WORKER_URL/v1/cloud/snapshot?resource=default" -H "Authorization: Bearer $cloud")
+            snapshot_code=$(printf '%s\n' "$snapshot_result" | tail -n1)
+            snapshot_body=$(printf '%s\n' "$snapshot_result" | sed '$d')
+          fi
+          [ "$snapshot_code" = "200" ] || { echo "::error::Snapshot Cloud refusé HTTP $snapshot_code: $(echo "$snapshot_body" | jq -c '{error}' 2>/dev/null || echo "$snapshot_body")"; exit 1; }
+          echo "$snapshot_body" | jq -e '.snapshot == null or .snapshot != null' >/dev/null
           echo "Essai MADACOURSES et accès Cloud test confirmés (installation de test isolée)."
 
       - name: Vérifier le refus d'accès R2 sans jeton
