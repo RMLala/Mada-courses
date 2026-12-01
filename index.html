@@ -818,7 +818,7 @@ const MG_UI={'Accueil':'Fandraisana','Budget':'Tetibola','Courses':'Fividianana'
 
 Object.assign(MG_UI,{"Ajouter les produits d'un modèle":"Ampio vokatra avy amin'ny modely","Choisir un modèle…":"Misafidiana modely…","Nouveau modèle":"Modely vaovao","Date":"Daty","Moment de la journée":"Fotoana","Type de lieu":"Karazana toerana","Lieu (facultatif)":"Toerana (tsy voatery)","Observations":"Fanamarihana","Courses récentes":"Fividianana farany","Nouvelle course":"Fividianana vaovao","Aucune course.":"Tsy misy fividianana.","Produits":"Vokatra","Ajouter":"Ampio","Valider la course":"Hamarino ny fividianana","Dupliquer":"Adikao","Enregistrer comme modèle":"Tehirizo ho modely","Mettre à jour un modèle":"Havaozy ny modely","Remplacer les produits d'un modèle":"Soloina ny vokatra ao amin'ny modely","Aucun modèle.":"Tsy misy modely.","Thèmes premium":"Lohahevitra Premium","Automatique":"Auto","Clair":"Mazava","Sombre":"Maizina","Forêt":"Ala","Royal":"Royal","Rose":"Mavokely"});
 function applyLanguage(){const lang=db.settings.language||'fr';document.documentElement.lang=lang==='mg'?'mg':'fr';document.querySelectorAll('.lang-choice').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));if(lang!=='mg')return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const raw=node.nodeValue.trim();if(raw&&MG_UI[raw])node.nodeValue=node.nodeValue.replace(raw,MG_UI[raw]);}document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&MG_UI[v])el.setAttribute(a,MG_UI[v])}));}
-function applyBranding(){const title=document.getElementById('brandTitle'),mark=document.getElementById('brandMark');if(title)title.textContent=db.settings.appName||'MADA COURSES';if(mark){const photo=db.settings.brandPhoto;if(photo){mark.innerHTML='<img alt="Logo" src="'+photo+'">';mark.classList.add('has-photo')}else{mark.textContent='🛒';mark.classList.remove('has-photo')}}}
+function applyBranding(){const title=document.getElementById('brandTitle'),mark=document.getElementById('brandMark');if(title)title.textContent=db.settings.appName||'MADA COURSES';if(mark){mark.classList.remove('has-photo');mark.innerHTML='<svg class="brand-cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.7h8.1a2 2 0 0 0 1.9-1.4L21 8H6.1M9 20h.01M17 20h.01"/></svg>'}}
 async function pinDigest(pin,salt){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']),bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:210000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')}
 function showPinLock(){if(!db.settings.pinEnabled||!db.settings.pinHash)return;const el=document.getElementById('pinLock');if(el){el.hidden=false;const bio=document.getElementById('unlockBioBtn');if(bio)bio.hidden=!db.settings.biometricEnabled}}
 async function verifyPin(){const input=document.getElementById('unlockPin'),msg=document.getElementById('pinError');try{if(await pinDigest(input.value,db.settings.pinSalt)===db.settings.pinHash){document.getElementById('pinLock').hidden=true;input.value='';msg.textContent=''}else{msg.textContent='Code incorrect';input.value=''}}catch(e){msg.textContent='Vérification indisponible.'}}
@@ -880,3 +880,27 @@ body[data-current-tab="courses"] .lbl>b{font-weight:800;color:var(--text)}body[d
 </style>
 </body>
 </html>
+
+<style id="r5-theme-fix">
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6f8;--card:#fff;--text:#18212b;--muted:#687582;--accent:#147a58;--soft:#e6f3ed;--danger:#c43e4b;--line:#dce3e9;--warn:#a66a17}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111418;--card:#1c2026;--text:#f0f2f5;--muted:#a7b0bb;--accent:#54c99a;--soft:#273a32;--danger:#ff7784;--line:#343b44;--warn:#eebc67}
+:root[data-theme="forest"]{color-scheme:light;--bg:#eef5f0;--card:#fff;--text:#1b3327;--muted:#64796d;--accent:#287247;--soft:#e0eee4;--danger:#bc4348;--line:#d4e1d8;--warn:#9c681d}
+:root[data-theme="royal"]{color-scheme:light;--bg:#f1f3fb;--card:#fff;--text:#222945;--muted:#69718b;--accent:#5869c8;--soft:#e6e9fa;--danger:#c34860;--line:#d9def0;--warn:#9e6c20}
+:root[data-theme="rose"]{color-scheme:light;--bg:#faf3f6;--card:#fff;--text:#382833;--muted:#806e79;--accent:#b45178;--soft:#f3e1e9;--danger:#c43e54;--line:#e8d6df;--warn:#9c6b20}
+:root[data-theme="auto"]{color-scheme:light;--bg:#f4f6f3;--card:#fff;--text:#1c2320;--muted:#66716b;--accent:#16865a;--soft:#e4f3ec;--danger:#c93c3c;--line:#dfe5e0;--warn:#b7791f}
+@media(prefers-color-scheme:dark){:root[data-theme="auto"]{color-scheme:dark;--bg:#111614;--card:#1c2420;--text:#e8f0eb;--muted:#9eaaa3;--accent:#50c995;--soft:#263c31;--danger:#ff7474;--line:#334139;--warn:#eebc66}}
+body,body[data-current-tab]{background:var(--bg)!important;color:var(--text)!important}
+header.app-header,nav,.side-menu,.menu-head,.card,.kpi,.product-add,.product-line,.pin-box,.modal,.dialog{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+header.app-header{backdrop-filter:none!important}
+button:not(.pri):not(.dng),input,select,textarea{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+button.pri{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+button.dng{color:var(--danger)!important}
+nav button,nav button.on,.side-link,.side-link.active{color:var(--text)!important}
+nav button.on,.side-link.active,.menu-head{background:var(--soft)!important}
+.theme-choice.active{outline:2px solid var(--accent)!important;background:var(--soft)!important}
+.brand-mark{background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#111))!important;color:#fff!important}
+.brand-mark .brand-cart{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand-mark.has-photo img{display:none!important}
+.lbl,.muted,.kpi small,header small{color:var(--muted)!important}
+@media(max-width:480px){.card{box-shadow:none!important}}
+</style>
