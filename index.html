@@ -831,25 +831,31 @@ document.getElementById('unlockPin').addEventListener('keydown',e=>{if(e.key==='
 showPinLock();
 </script>
 
-<!-- UI correction: discreet blocked-feature notification, accurate SVG icons, compact labels -->
+<!-- R2: restrained controls, responsive layout, and no heuristic icon injection -->
 <style>
-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;vertical-align:middle;white-space:normal;text-align:center;min-height:38px;padding:7px 10px;max-width:100%;overflow-wrap:anywhere;font-size:13px;font-weight:600}
-button .btn-icon{width:16px;height:16px;flex:0 0 16px;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-button.sm{min-height:32px;padding:5px 8px;gap:5px;font-size:12px}button.sm .btn-icon{width:15px;height:15px;flex-basis:15px}
-button .v3-action-caption{font-size:inherit;line-height:1.2;min-width:0;overflow-wrap:anywhere}
-.side-link{justify-content:flex-start!important;text-align:left!important}#headerMenuBtn,#headerSettingsBtn{display:grid!important;place-items:center!important}
-@media(max-width:380px){button{padding:7px 8px;font-size:12px}button.sm{font-size:11px}button .btn-icon{width:15px;height:15px;flex-basis:15px}}
+button{font:inherit;line-height:1.25;max-width:100%;min-width:0;white-space:normal;overflow-wrap:normal;text-align:center}
+button .btn-icon{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button.sm{font-size:12px;padding:5px 8px;min-height:30px}
+main,main *{box-sizing:border-box}main{width:100%;min-width:0}
+.card,.row,.actions,.add,.kpis,.product-add,.catalog-tools,.product-admin{min-width:0;max-width:100%}
+.row{align-items:center}.row .grow{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.actions{align-items:center;flex-wrap:wrap}.actions button{flex:0 1 auto}
+.lbl{max-width:100%}.lbl input,.lbl select,.lbl textarea{width:100%;max-width:100%;min-width:0}
+input,select,textarea{max-width:100%;min-width:0}
+.product-add{width:100%;max-width:100%;overflow:visible}
+.product-add .add{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(120px,auto)!important;gap:8px!important;width:100%;align-items:end}
+.product-add .add>*{min-width:0;max-width:100%;width:100%}
+.product-add .add input,.product-add .add select{height:40px;min-height:40px;width:100%;min-width:0}
+.product-add .add button{min-height:40px;height:auto;white-space:normal;line-height:1.2}
+.product-add .add .price-field{min-width:0;width:100%}
+.product-add .add .price-field small{font-size:11px;line-height:1.25;white-space:normal}
+.catalog-tools{width:100%;max-width:100%}.table-wrap,.overflow-wrap{max-width:100%;overflow-x:auto}
+table{max-width:100%;border-collapse:collapse}
+.kpis>*{min-width:0}.kpi{min-width:0;overflow:hidden}.kpi b,.kpi small{overflow-wrap:anywhere}
+#nav button{min-width:0}#nav .nav-label{font-size:11px;white-space:normal;text-align:center}
+.side-link{justify-content:flex-start;text-align:left}
+@media(max-width:760px){main{padding-left:10px!important;padding-right:10px!important}.product-add .add{grid-template-columns:repeat(2,minmax(0,1fr))!important}.product-add .add>*{grid-column:auto}.product-add .add button{grid-column:1/-1}.actions button{flex:1 1 calc(50% - 8px)}.row{align-items:stretch}.row .grow{flex:1 1 100%}.row button,.row input,.row select{flex:1 1 100%;width:100%}}
+@media(max-width:420px){.card{padding:11px!important}.product-add .add{grid-template-columns:minmax(0,1fr)!important}.product-add .add>* ,.product-add .add button{grid-column:1}.actions button{flex:1 1 100%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}button{padding:7px 9px}}
 </style>
-<script>
-(()=>{
-const paths={trash:"<path d='M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13'/>",plus:"<path d='M12 5v14M5 12h14'/>",check:"<path d='m5 12 4 4L19 6'/>",back:"<path d='M15 18 9 12l6-6M9 12h12'/>",copy:"<rect x='8' y='8' width='12' height='12' rx='2'/><path d='M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3'/>",save:"<path d='M5 3h12l3 3v15H4V3zM8 3v6h8V3M8 21v-7h8v7'/>",calendar:"<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M8 3v4M16 3v4M4 9h16'/>",cloud:"<path d='M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6H7Z'/>",edit:"<path d='m4 16 11-11 4 4L8 20H4zM13 7l4 4'/>",list:"<path d='M5 5h14v15H5zM8 9h8M8 13h8M8 17h5'/>",search:"<circle cx='10.5' cy='10.5' r='6.5'/><path d='m16 16 5 5'/>",refresh:"<path d='M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-2M18.5 15a7 7 0 0 1-12 2'/>",download:"<path d='M12 3v12m-5-5 5 5 5-5M4 19h16'/>",upload:"<path d='M12 15V3m-5 5 5-5 5 5M4 19h16'/>",lock:"<rect x='5' y='10' width='14' height='11' rx='2'/><path d='M8 10V7a4 4 0 0 1 8 0v3'/>",cart:"<path d='M3 4h2l2.1 11.2a2 2 0 0 0 2 1.7h8.1a2 2 0 0 0 1.9-1.4L21 8H6.1M9 20h.01M17 20h.01'/>"};
-function keyFor(b){const a=b.dataset.act||'',cloud=b.dataset.cloud||'',sec=b.dataset.sec||'';if(/del|delete|stockDel/i.test(a))return 'trash';if(/add|new|quick|stockMove|newProduct/i.test(a))return 'plus';if(/validate/i.test(a))return 'check';if(/close|back|menuClose/i.test(a))return 'back';if(/dup|copy|courseToModel|fromModel/i.test(a))return 'copy';if(/rptDay|rptMonth/i.test(a))return 'calendar';if(cloud)return cloud==='restore'?'download':cloud==='push'||cloud==='upload-file'?'upload':cloud==='activate'?'lock':'cloud';if(/save|Brand/i.test(a))return 'save';if(/edit|upd|pick/i.test(a))return 'edit';if(/exportJSON|exportCSV/i.test(a))return 'download';if(/tab/i.test(a)||sec)return 'list';if(/search|find/i.test(a))return 'search';return '';}
-function add(b){if(!b||b.tagName!=='BUTTON'||b.dataset.iconized==='1'||b.querySelector('svg'))return;const k=keyFor(b),path=paths[k];if(!path)return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','btn-icon');s.setAttribute('aria-hidden','true');s.innerHTML=path;b.insertBefore(s,b.firstChild);b.dataset.iconized='1';}
-function scan(root){if(root.matches&&root.matches('button'))add(root);root.querySelectorAll&&root.querySelectorAll('button').forEach(add);}
-function start(){scan(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true});}
-if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
-})();
-</script>
 </body>
-</html>
 </html>
