@@ -338,6 +338,16 @@ const bars=(en,tot)=>en.length?en.map(([k,v])=>{const p=tot?Math.round(v/tot*100
 const monthRange=off=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);const y=d.getFullYear(),m=d.getMonth();return{from:ymd(new Date(y,m,1)),to:ymd(new Date(y,m+1,0))}};
 
 /* ---------- stockage ---------- */
+const BK='madaCoursesPro.backups', LS='madaCoursesPro.lastSnap', LB='madaCoursesPro.lastBackup', MIGRATION_BACKUP_KEY='madaCoursesPro.migrationBackup';
+let storageLoadError=null, storageRawData=null;
+function createSafetyBackup(raw,reason){
+ if(typeof raw!=='string'||!raw)return;
+ let arr=[];
+ try{arr=JSON.parse(localStorage.getItem(BK)||'[]');if(!Array.isArray(arr))arr=[]}catch(e){arr=[]}
+ arr.unshift({at:Date.now(),reason,data:raw});
+ localStorage.setItem(BK,JSON.stringify(arr.slice(0,5)));
+ localStorage.setItem(MIGRATION_BACKUP_KEY,raw);
+}
 function seed(){return{v:3,settings:{budgetMensuel:0},models:[],courses:[],remises:[],stocks:[],shops:[],cats:CATS.slice(),products:[]}}
 function demo(){const o=demoData();o.stocks=[];o.shops=[];o.cats=CATS.slice();return o}
 function demoData(){
@@ -350,8 +360,46 @@ function demoData(){
       items:[ITEM('Riz',5,'kg',3000,'Riz et céréales',2800,true),ITEM('Tomate',2,'kapoaka',1200,'Légumes',1400,true),ITEM('Poisson',1,'kg',12000,'Poissons et fruits de mer',11000,true)]}],
     remises:[{id:uid(),date:iso(-2),amount:200000,comment:'Remise de démo'}]};
 }
-function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);o.stocks=o.stocks||[];o.shops=o.shops||[];o.cats=o.cats||CATS.slice();o.remises=o.remises||[];o.courses=o.courses||[];o.models=o.models||[];o.settings=o.settings||{budgetMensuel:0};o.products=o.products||[];return o}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));autoSnap()}catch(e){toast('Sauvegarde impossible sur cet appareil')}}
+function load(){
+ storageLoadError=null;storageRawData=null;
+ let raw;
+ try{raw=localStorage.getItem(KEY)}catch(error){storageLoadError=new Error('Lecture du stockage local impossible : '+(error.message||'accès refusé'));return seed()}
+ if(raw===null)return seed();
+ storageRawData=raw;
+ let o;
+ try{o=JSON.parse(raw)}catch(error){storageLoadError=new Error('Les données locales sont illisibles. Aucune donnée n’a été écrasée.');return seed()}
+ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!isObj(o)){storageLoadError=new Error('Structure locale invalide. Aucune donnée n’a été écrasée.');return seed()}
+ const version=Number.isFinite(Number(o.v))?Number(o.v):1;
+ if(version>3){storageLoadError=new Error('Ces données proviennent d’une version plus récente. Ouvre-les avec cette version pour éviter toute perte.');return seed()}
+ const arrayKeys=['courses','models','stocks','shops','remises','cats','products'];
+ for(const key of arrayKeys)if(o[key]!==undefined&&!Array.isArray(o[key])){storageLoadError=new Error('Structure locale invalide : rubrique '+key+'. Aucune donnée n’a été écrasée.');return seed()}
+ if(o.settings!==undefined&&!isObj(o.settings)){storageLoadError=new Error('Structure locale invalide : réglages. Aucune donnée n’a été écrasée.');return seed()}
+ o.courses=o.courses||[];o.models=o.models||[];
+ if(!o.courses.every(x=>isObj(x)&&Array.isArray(x.items))||!o.models.every(x=>isObj(x)&&Array.isArray(x.items))){storageLoadError=new Error('Structure locale invalide : courses ou modèles. Aucune donnée n’a été écrasée.');return seed()}
+ if(version<3){
+  try{createSafetyBackup(raw,'before-migration-v'+version+'-to-v3')}
+  catch(error){storageLoadError=new Error('Sauvegarde de sécurité impossible avant migration. Les données d’origine sont conservées.');return seed()}
+ }
+ const defaults=seed();
+ o={...defaults,...o};
+ o.settings={...defaults.settings,...(isObj(o.settings)?o.settings:{})};
+ o.stocks=Array.isArray(o.stocks)?o.stocks:[];
+ o.shops=Array.isArray(o.shops)?o.shops:[];
+ o.cats=Array.isArray(o.cats)?o.cats:CATS.slice();
+ o.remises=Array.isArray(o.remises)?o.remises:[];
+ o.courses=Array.isArray(o.courses)?o.courses:[];
+ o.models=Array.isArray(o.models)?o.models:[];
+ o.products=Array.isArray(o.products)?o.products:[];
+ o.v=3;
+ storageRawData=null;
+ return o;
+}
+function save(){
+ if(storageLoadError){toast('Écriture suspendue : restaure d’abord une sauvegarde valide. Les données locales n’ont pas été écrasées.');return false}
+ try{localStorage.setItem(KEY,JSON.stringify(db));autoSnap();return true}
+ catch(e){toast('Sauvegarde impossible sur cet appareil');return false}
+}
 
 /* ---------- état ---------- */
 let db=load();
@@ -558,12 +606,11 @@ function vReglages(){
  <div class='card'><h3>Pour commencer</h3><p class='muted'>Vos données sont conservées localement. Effectuez régulièrement une sauvegarde.</p></div>`;
 }
 
-const BK='madaCoursesPro.backups', LS='madaCoursesPro.lastSnap', LB='madaCoursesPro.lastBackup';
 function cats(){return db.cats||CATS}
 function globalKpi(){const rec=db.remises.reduce((s,r)=>s+r.amount,0),dep=db.courses.reduce((s,c)=>s+spent(c.items),0);return `<div class='kpis' style='margin-bottom:12px'>${kpi('Recettes (argent remis)',money(rec))}${kpi('D\u00e9penses totales',money(dep))}${kpi('Solde',money(rec-dep))}</div>`}
 function autoSnap(){const last=+(localStorage.getItem(LS)||0);if(Date.now()-last<2*864e5)return;try{let arr=[];try{arr=JSON.parse(localStorage.getItem(BK)||'[]')}catch(e){}arr.unshift({at:Date.now(),data:JSON.stringify(db)});localStorage.setItem(BK,JSON.stringify(arr.slice(0,5)));localStorage.setItem(LS,String(Date.now()))}catch(e){}}
-function backupDue(){return db.courses.length>0&&Date.now()-(+(localStorage.getItem(LB)||0))>2*864e5}
-function bannerBackup(){return backupDue()?`<div class='card warn'>\ud83d\udcbe Sauvegarde recommand\u00e9e tous les 2 jours. <div class='actions'><button class='sm pri' data-act='exportJSON'>T\u00e9l\u00e9charger</button><button class='sm' data-act='dismissBackup'>Plus tard</button></div></div>`:''}
+function backupDue(){const hasData=(db.courses?.length||0)+(db.models?.length||0)+(db.products?.length||0)+(db.stocks?.length||0)+(db.remises?.length||0)>0;let last=0;try{last=+(localStorage.getItem(LB)||0)}catch(e){}return hasData&&Date.now()-last>7*864e5}
+function bannerBackup(){return backupDue()?`<div class='card warn'>\ud83d\udcbe Export de sauvegarde recommandé au moins tous les 7 jours. <div class='actions'><button class='sm pri' data-act='exportJSON'>T\u00e9l\u00e9charger</button><button class='sm' data-act='dismissBackup'>Plus tard</button></div></div>`:''}
 function download(name,type,text){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function exportJSON(){download('mada-courses-'+iso()+'.json','application/json',JSON.stringify(db,null,2));localStorage.setItem(LB,String(Date.now()));toast('Sauvegarde t\u00e9l\u00e9charg\u00e9e')}
 function exportCSV(){const rows=[['date','moment','type_lieu','lieu','produit','categorie','quantite','unite','estime','paye','achete']];db.courses.forEach(c=>c.items.forEach(i=>rows.push([c.date,PERIODS[c.period]||c.period,PLACES[c.place]||'',c.lieu,i.name,i.cat,i.qty,i.unit,i.est,i.price??'',i.bought?'oui':'non'])));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');download('mada-achats-'+iso()+'.csv','text/csv',csv);toast('Export CSV t\u00e9l\u00e9charg\u00e9')}
@@ -571,7 +618,7 @@ function reglagesExtra(){
   const last=+(localStorage.getItem(LB)||0), snap=+(localStorage.getItem(LS)||0);
   const lastTxt=last?new Date(last).toLocaleString('fr-FR'):'jamais';
   const snapTxt=snap?new Date(snap).toLocaleString('fr-FR'):'jamais';
-  return `<div class='card'><h3>Sauvegarde et restauration</h3><p class='muted'>Sauvegarde automatique dans le navigateur tous les 2 jours (5 derni\u00e8res conserv\u00e9es). Derni\u00e8re sauvegarde automatique : ${snapTxt}. Dernier fichier t\u00e9l\u00e9charg\u00e9 : ${lastTxt}.</p>
+  return `<div class='card'><h3>Sauvegarde et restauration</h3><p class='muted'>Sauvegarde automatique locale tous les 2 jours (5 dernières conservées). Rappel d’export après 7 jours sans téléchargement. Derni\u00e8re sauvegarde automatique : ${snapTxt}. Dernier fichier t\u00e9l\u00e9charg\u00e9 : ${lastTxt}.</p>
   <div class='actions'><button class='pri' data-act='exportJSON'>T\u00e9l\u00e9charger une sauvegarde (.json)</button><button data-act='exportCSV'>Exporter les achats (.csv)</button></div>
   <div class='lbl' style='margin-top:10px'>Restaurer depuis un fichier .json<input type='file' id='imp' accept='.json,application/json'></div></div>
   <div class='card'><h3>Cat\u00e9gories</h3>${cats().map(c=>`<div class='row'><div class='grow'>${esc(c)}</div><button class='sm dng' data-act='delCat' data-v='${esc(c)}'>\u2715</button></div>`).join('')}<div class='add'><input id='nc' placeholder='Nouvelle cat\u00e9gorie'><button data-act='addCat'>Ajouter</button></div></div>
@@ -599,7 +646,7 @@ async function madaBusinessAccess(){try{const r=await madaCloudRecord(),now=Date
 async function madaBusinessGuard(){const a=await madaBusinessAccess();if(a.ok)return true;toast(a.reason);return false}
 
 async function act(a,d){
-  if(!['exportJSON','exportCSV','dismissBackup','tab','quickCancel'].includes(a)&&!(await madaBusinessGuard()))return;
+  if(!['exportJSON','exportCSV','exportRaw','dismissBackup','tab','quickCancel'].includes(a)&&!(await madaBusinessGuard()))return;
   switch(a){
     case 'tab': ui.tab=d.v; ui.courseId=null; ui.modelId=null; document.body.classList.remove('menu-open'); break;
     case 'menuToggle': document.body.classList.toggle('menu-open'); break;
@@ -651,6 +698,7 @@ async function act(a,d){
     case 'validateCourse': {const c=db.courses.find(x=>x.id===d.id);if(!c||c.validated)break;const bought=c.items.filter(i=>i.bought&&i.price!=null);if(!bought.length){toast('Aucun article achet\u00e9 \u00e0 valider');break}db.stocks.forEach(s=>{if(!s.last||c.date<=s.last)return;const days=(Date.parse(c.date)-Date.parse(s.last))/864e5;const ex=Math.min(s.qty,Math.round(rateOf(s)*days*100)/100);if(ex>0){s.qty=Math.round((s.qty-ex)*100)/100;s.exits=Math.round((s.exits+ex)*100)/100}});
 bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.trim().toLowerCase()&&x.unit===i.unit);if(!s){s={id:uid(),name:i.name,qty:0,unit:i.unit,min:0,expiry:'',entries:0,exits:0,last:'',hist:[]};db.stocks.push(s)}if(!s.last||c.date>s.last)s.last=c.date;s.hist=(s.hist||[]).concat([[c.date,i.qty]]);s.qty=Math.round((s.qty+i.qty)*100)/100;s.entries+=i.qty});c.validated=true;toast('Course valid\u00e9e : stocks mis \u00e0 jour');break}
     case 'exportJSON': exportJSON();break;
+    case 'exportRaw': if(storageRawData!==null)download('mada-courses-recovery-raw-'+iso()+'.json','application/json',storageRawData);else toast('Aucune donnée brute à exporter');break;
     case 'exportCSV': exportCSV();break;
     case 'dismissBackup': localStorage.setItem(LB,String(Date.now()));break;
     case 'addCat': {const v=$('#nc').value.trim();if(v&&!cats().includes(v)){db.cats=[...cats(),v]}break}
@@ -700,7 +748,12 @@ function quickCreateModal(){
 }
 function madaLockBanner(){const a=madaBusinessAccess();if(a.ok)return '';return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(a.reason)+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>'}
 
+function storageRecoveryView(){
+ const reason=storageLoadError?.message||'Erreur de lecture des données locales.';
+ return '<section class="card warn"><h2>Récupération des données nécessaire</h2><p>'+esc(reason)+'</p><p>Le contenu local d’origine est conservé. Aucune nouvelle donnée n’a été écrite par-dessus.</p><p>Importe une sauvegarde JSON valide pour reprendre l’utilisation de l’application.</p>'+(storageRawData!==null?'<div class="actions"><button class="sm" data-act="exportRaw">Exporter le fichier local brut</button></div>':'')+'<label class="lbl">Restaurer une sauvegarde JSON<input type="file" id="imp" accept=".json,application/json"></label></section>';
+}
 function render(){
+  if(storageLoadError){$('#app').innerHTML=storageRecoveryView();return}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
   document.querySelectorAll('.side-link').forEach(b=>b.classList.toggle('active',b.dataset.v===ui.tab));
   const V={accueil:vAccueil,courses:vCourses,modeles:vModeles,historique:vHistorique,budget:vBudget,stocks:vStocks,catalogue:vCatalogue,rapports:vRapports,guide:vGuide,reglages:vReglages};
@@ -746,8 +799,9 @@ document.addEventListener('change',e=>{
     try{
       const imported=JSON.parse(String(reader.result||''));
       const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-      const arrays=['courses','models','stocks','shops','remises'];
-      if(!isObj(imported)||!Array.isArray(imported.courses)||!Array.isArray(imported.models))throw new Error('Structure de sauvegarde invalide');
+      const arrays=['courses','models','stocks','shops','remises','cats','products'];
+      if(!isObj(imported)||!Array.isArray(imported.courses)||!Array.isArray(imported.models)|| (imported.settings!==undefined&&!isObj(imported.settings)))throw new Error('Structure de sauvegarde invalide');
+      if(Number(imported.v||1)>3)throw new Error('Sauvegarde créée par une version plus récente. Restauration annulée.');
       for(const key of arrays)if(imported[key]!==undefined&&!Array.isArray(imported[key]))throw new Error('Rubrique invalide : '+key);
       if(!imported.courses.every(c=>isObj(c)&&Array.isArray(c.items))||!imported.models.every(m=>isObj(m)&&Array.isArray(m.items)))throw new Error('Contenu des courses ou modèles invalide');
       const defaults=seed();
@@ -758,9 +812,11 @@ document.addEventListener('change',e=>{
       restored.remises=Array.isArray(imported.remises)?imported.remises:[];
       restored.cats=Array.isArray(imported.cats)?imported.cats:CATS.slice();
       restored.products=Array.isArray(imported.products)?imported.products:[];
-      const before=localStorage.getItem(KEY);
-      try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;localStorage.setItem(LS,'0');save();}
-      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);throw new Error('Espace de stockage insuffisant : données précédentes conservées');}
+      restored.v=3;
+      const before=localStorage.getItem(KEY),previousDb=db,previousLoadError=storageLoadError;
+      if(before!==null)createSafetyBackup(before,'before-restore');
+      try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;storageLoadError=null;storageRawData=null;localStorage.setItem(LS,'0');if(!save())throw new Error('Écriture de la sauvegarde restaurée impossible');}
+      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);db=previousDb;storageLoadError=previousLoadError;throw new Error('Restauration interrompue : données précédentes conservées');}
       ui.courseId=null;ui.modelId=null;ui.updFor=null;ui.tab='accueil';render();toast('Restauration terminée : données importées et enregistrées');
     }catch(err){toast(err.message||'Fichier invalide : restauration annulée')}
     finally{e.target.value=''}
