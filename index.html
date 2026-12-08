@@ -804,6 +804,7 @@ async function madaRefreshLicenseStatus(){const box=document.getElementById('mad
 async function madaCloudQuota(){
  const box=document.getElementById('madaCloudQuota');
  if(!box)throw Error('Zone des quotas introuvable.');
+ const previousMarkup=box.innerHTML;
  const button=document.querySelector('[data-cloud="quota"]');
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  box.innerHTML='<div class="quota-state" role="status">Actualisation des quotas en cours…</div>';
@@ -827,7 +828,7 @@ async function madaCloudQuota(){
   madaCloudMessage('Quotas actualisés depuis le Worker AppForge.',false);
   return data;
  }catch(error){
-  box.innerHTML='<div class="quota-state quota-error" role="alert">Actualisation impossible : '+esc(error.message||'Erreur inconnue')+(error.status?' (HTTP '+Number(error.status)+')':'')+'. Les dernières valeurs fiables ne sont pas remplacées.</div>';
+  box.innerHTML=(previousMarkup?previousMarkup:'')+'<div class="quota-state quota-error" role="alert">Actualisation impossible : '+esc(error.message||'Erreur inconnue')+(error.status?' (HTTP '+Number(error.status)+')':'')+'. Les dernières valeurs affichées sont conservées.</div>';
   madaCloudMessage(error.message||'Échec de l’actualisation des quotas.',true);
   throw error;
  }finally{
