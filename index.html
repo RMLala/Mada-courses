@@ -651,7 +651,8 @@ function rateOf(s){const h=(s.hist||[]).slice().sort((a,b)=>a[0].localeCompare(b
 
 /* License access guard: business mutations require a recently verified active trial/license. Offline grace is 48h from last server check. */
 async function madaBusinessAccess(){try{const r=await madaCloudRecord(),now=Date.now(),verified=Date.parse(r?.lastStatusAt||''),expiries=[Date.parse(r?.serverExpiresAt||''),Date.parse(r?.expiresAt||'')].filter(Number.isFinite),expiry=expiries.length?Math.min(...expiries):NaN;if(!r)return{ok:false,reason:'Essai non démarré. Connecte-toi pour activer l’essai gratuit de 72 h.'};if(!r.licenseToken)return{ok:false,reason:'Aucun essai ou licence active. Connexion requise.'};if(Number.isFinite(expiry)&&now>=expiry)return{ok:false,reason:r.kind==='trial'?'Essai gratuit 72 h expiré. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.':'Licence expirée. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.'};if(r.lastStatusActive!==true)return{ok:false,reason:'Licence ou essai non confirmé par le serveur. Connexion requise; sauvegarde/export uniquement.'};if(!Number.isFinite(verified)||now-verified>48*60*60*1000)return{ok:false,reason:'Vérification en ligne requise : délai hors ligne de 48 h dépassé.'};return{ok:true}}catch{return{ok:false,reason:'Statut licence non vérifiable. Connexion requise; sauvegarde/export uniquement.'}}}
-async function madaBusinessGuard(){const a=await madaBusinessAccess();if(a.ok)return true;toast(a.reason);return false}
+let madaAccessCache=null;
+async function madaBusinessGuard(){const a=await madaBusinessAccess();madaAccessCache=a;if(a.ok)return true;toast(a.reason);return false}
 
 async function act(a,d){
   if(!['exportJSON','exportCSV','exportRaw','dismissBackup','tab','quickCancel'].includes(a)&&!(await madaBusinessGuard()))return;
@@ -754,7 +755,17 @@ function quickCreateModal(){
  if(ui.quickProduct)return '<div class="qc-overlay"><div class="qc-card"><h2>Nouveau produit</h2><p>Ajout au catalogue et à la course.</p><label>Nom<input id="qcProductName" maxlength="80"></label><label>Catégorie<select id="qcProductCat">'+cats().map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label><label>Unité<input id="qcProductUnit" value="pièce"></label><label>Prix estimé<input id="qcProductPrice" type="number" min="0" value="0"></label><div class="qc-actions"><button data-act="quickCancel">Annuler</button><button class="pri" data-act="quickSaveProduct">Créer et ajouter</button></div></div></div>';
  return '';
 }
-function madaLockBanner(){const a=madaBusinessAccess();if(a.ok)return '';return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(a.reason)+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>'}
+function madaLockBanner(){
+ if(!madaAccessCache)return '<div class="card muted" role="status">Vérification du statut de licence…</div>';
+ if(madaAccessCache.ok)return '';
+ return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(madaAccessCache.reason||'Statut de licence non confirmé.')+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button>';
+}
+async function madaUpdateAccessCache(){
+ const state=await madaBusinessAccess();
+ madaAccessCache=state;
+ if(!storageLoadError)render();
+ return state;
+}
 
 function storageRecoveryView(){
  const reason=storageLoadError?.message||'Erreur de lecture des données locales.';
@@ -900,7 +911,7 @@ async function madaCloudQuota(){
   if(button){button.disabled=false;button.removeAttribute('aria-busy');}
  }
 }
-document.addEventListener('click',e=>{const button=e.target.closest('[data-cloud]');if(!button)return;const action=button.dataset.cloud;button.disabled=true;Promise.resolve().then(async()=>{if(action==='activate')await madaActivateLicense();else if(action==='trial')await madaStartTrial();else if(action==='read')await madaReadCloudSnapshot();else if(action==='push')await madaPushCloud();else if(action==='restore')await madaRestoreCloud();else if(action==='r2')await madaR2Smoke();else if(action==='upload-file')await madaR2UploadSelectedFile();else if(action==='quota')await madaCloudQuota();else if(action==='status')await madaRefreshLicenseStatus()}).catch(error=>madaCloudMessage(error.message||'Erreur Cloud inconnue.',true)).finally(()=>{button.disabled=false})});
+document.addEventListener('click',e=>{const button=e.target.closest('[data-cloud]');if(!button)return;const action=button.dataset.cloud;button.disabled=true;Promise.resolve().then(async()=>{if(action==='activate')await madaActivateLicense();else if(action==='trial')await madaStartTrial();else if(action==='read')await madaReadCloudSnapshot();else if(action==='push')await madaPushCloud();else if(action==='restore')await madaRestoreCloud();else if(action==='r2')await madaR2Smoke();else if(action==='upload-file')await madaR2UploadSelectedFile();else if(action==='quota')await madaCloudQuota();else if(action==='status')await madaRefreshLicenseStatus();await madaUpdateAccessCache()}).catch(error=>madaCloudMessage(error.message||'Erreur Cloud inconnue.',true)).finally(()=>{button.disabled=false})});
 function madaV3CompactActionButtons(){
  const iconMap={newCourse:'plus',quick:'shopping-bag',closeCourse:'close',openCourse:'file',addItem:'plus',delItem:'trash',newProductFromSelection:'tag',newModelForCourse:'clipboard-list',addRemise:'plus',saveBudget:'wallet',dupCourse:'file',courseToModel:'clipboard-list',validateCourse:'check',stockToCourse:'shopping-bag',stockAdd:'plus',stockMove:'refresh',stockDel:'trash',delRemise:'trash',exportJSON:'download',exportCSV:'download',saveBrand:'check',clearBrand:'refresh',savePin:'lock',disablePin:'unlock',testBiometric:'lock',menuToggle:'menu',menuClose:'close',activate:'lock',trial:'history',status:'refresh',read:'cloud',push:'upload',restore:'download',quota:'chart-no-axes-combined',language:'book-open',theme:'settings'};
  document.querySelectorAll('button[data-act],button[data-cloud],button[data-sec]').forEach(b=>{
@@ -1007,6 +1018,7 @@ applyLanguage();
 document.getElementById('unlockPinBtn').addEventListener('click',verifyPin);
 document.getElementById('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')verifyPin()});
 showPinLock();
+Promise.resolve().then(()=>madaUpdateAccessCache());
 </script>
 </body>
 </html>
