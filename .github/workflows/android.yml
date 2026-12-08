@@ -8,6 +8,7 @@ on:
       - premium-fix-1.6.2-ui-themes-mg-20261127
       - fix-quickcreate-webview-1.6.5
       - fix-mobile-layout-trial-lock-1.6.6
+      - fix/quota-refresh-lucide-premium-1.6.7
   pull_request:
     branches:
       - android-build
@@ -57,7 +58,7 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v3
         with:
-            packages: platform-tools
+          packages: platform-tools
 
       - name: Licences et plateforme
         run: |
@@ -109,7 +110,7 @@ jobs:
             -x '.git/*' '.gradle/*' 'build/*' '*/build/*' \
                'local.properties' '*.jks' '*.keystore' \
                'mada-courses-android-sources.zip'
-          if unzip -l mada-courses-android-sources.zip | grep -Eq '\.jks|\.keystore|local\.properties|/build/'; then
+          if unzip -l mada-courses-android-sources.zip | grep -Eq '\\.jks|\\.keystore|local\\.properties|/build/'; then
             echo "::error::Fichier sensible ou de build présent dans l'archive"; exit 1
           fi
 
