@@ -265,10 +265,21 @@ input,select,textarea{background:var(--bg)!important;color:var(--text)!important
 .actions button,button[data-act],button[data-cloud],button[data-sec]{min-height:38px!important;height:auto!important;padding:7px 10px!important;font-size:12px!important;line-height:1.2!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;max-width:100%!important}
 .actions button.pri,button.pri[data-act]{font-weight:650!important}
 @media(max-width:420px){.actions button,button[data-act],button[data-cloud],button[data-sec]{min-height:34px!important;padding:6px 8px!important;font-size:11px!important;gap:4px!important}.actions{gap:5px!important}}
+
+/* Mada Courses 1.6.8 — iconographie vectorielle premium et état quota */
+.ui-icon{display:block;flex:0 0 auto;width:19px;height:19px}.side-link .side-icon{width:24px;height:24px;display:grid;place-items:center}.side-link .side-icon .ui-icon{width:20px;height:20px}.side-link{gap:13px;min-height:48px;font-weight:560}.side-link.active .ui-icon{stroke-width:2.1}.nav-icon{display:flex;align-items:center;justify-content:center;margin-bottom:3px}.nav-icon .ui-icon{width:21px;height:21px}nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600}.v3-action-icon{display:inline-flex;align-items:center;justify-content:center}.v3-action-icon .ui-icon{width:16px;height:16px}.quota-track{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:8px}.quota-track i{display:block;height:100%;background:var(--accent);border-radius:99px}.quota-updated{grid-column:1/-1;color:var(--muted);font-size:11px;margin:2px 0}.quota-state{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}.quota-error{border-color:var(--danger);color:var(--danger)}button[aria-busy=true]{opacity:.7;cursor:progress}
+
+/* R6 : palette sombre noir/charbon neutre, sans dominante rose ou verte */
+:root[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#080a0d!important;--card:#14171b!important;--text:#f2f4f6!important;--muted:#a2aab4!important;
+ --accent:#c5cbd3!important;--soft:#242a31!important;--danger:#ff727e!important;--line:#30363e!important;--warn:#e8b969!important;
+}
+:root[data-theme="dark"] .theme-swatch{border-color:#4b535d!important}
 </style>
 </head>
 <body>
-<header class="app-header"><button class="menu-trigger" type="button" aria-label="Ouvrir le menu" data-act="menuToggle">☰</button><div class="brand-mark" id="brandMark">🛒</div><div class="brand-copy"><h1 id="brandTitle">MADA COURSES</h1><small>Gestion du foyer · Premium</small></div><button class="header-settings" type="button" aria-label="Réglages" data-act="tab" data-v="reglages">⚙</button></header>
+<header class="app-header"><button class="menu-trigger" type="button" aria-label="Ouvrir le menu" data-act="menuToggle"><svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand-mark" id="brandMark"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div><div class="brand-copy"><h1 id="brandTitle">MADA COURSES</h1><small>Gestion du foyer · Premium</small></div><button class="header-settings" type="button" aria-label="Réglages" data-act="tab" data-v="reglages"><svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></button></header>
 <div id="menuShade" class="menu-shade" data-act="menuClose"></div><aside id="sideMenu" class="side-menu" aria-label="Navigation principale"><div class="menu-head"><b>MADA COURSES PRO</b><small>Votre gestion au quotidien</small></div><div id="sideLinks"></div></aside>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -283,7 +294,35 @@ const PLACES={marche:'Marché (tsena)',epicerie:'Épicerie de quartier',ambulant
 const MKIND={matin:'Achat du matin',dejeuner:'Achat du déjeuner',apresmidi:'Après-midi',soir:'Achat du soir',quotidien:'Quotidien',hebdo:'Hebdomadaire',mensuel:'Mensuel',exceptionnel:'Exceptionnel',autre:'Autre'};
 const CATS=['Riz et céréales','Légumes','Fruits','Viandes','Poissons et fruits de mer','Produits laitiers','Épicerie','Huiles et condiments','Boissons',"Produits d'entretien",'Hygiène et beauté','Gaz et combustibles','Autres'];
 const UNITS=['kg','demi-kg','g','L','pièce','kapoaka','daba','sobika','tas','botte','sachet','paquet','bouteille'];
-const TABS=[['accueil','🏠','Accueil'],['budget','💰','Budget'],['courses','🛒','Courses'],['modeles','📋','Modèles'],['historique','🕘','Historique'],['stocks','📦','Stocks'],['catalogue','🏷️','Produits'],['rapports','📊','Rapports'],['guide','📘','Guide utilisateur']];
+const TABS=[['accueil','house','Accueil'],['budget','wallet','Budget'],['courses','shopping-bag','Courses'],['modeles','clipboard-list','Modèles'],['historique','history','Historique'],['stocks','package','Stocks'],['catalogue','tag','Produits'],['rapports','chart-no-axes-combined','Rapports'],['guide','book-open','Guide utilisateur']];
+
+function madaIcon(name){
+ const paths={
+ house:'<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h16a2 2 0 0 1 2 2v2h-5a2 2 0 0 0 0 4h5"/><path d="M17 14h.01"/>',
+ 'shopping-bag':'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+ 'clipboard-list':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/>',
+ history:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+ package:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/>',
+ tag:'<path d="M20 13 13 20 3 10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+ 'chart-no-axes-combined':'<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/><path d="M17 7h4v4"/>',
+ 'book-open':'<path d="M12 7v14"/><path d="M3 18V5a2 2 0 0 1 2-2h3a4 4 0 0 1 4 4 4 4 0 0 1 4-4h3a2 2 0 0 1 2 2v13"/><path d="M3 18h5a4 4 0 0 1 4 3 4 4 0 0 1 4-3h5"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
+ refresh:'<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/>',
+ cloud:'<path d="M7 18a5 5 0 1 1 .8-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8H7Z"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 19v2h16v-2"/>',
+ upload:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 19v2h16v-2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
+ unlock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>'
+ };
+ return '<svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.file)+'</svg>';
+}
 
 /* ---------- utilitaires ---------- */
 const $=s=>document.querySelector(s);
@@ -307,6 +346,16 @@ const bars=(en,tot)=>en.length?en.map(([k,v])=>{const p=tot?Math.round(v/tot*100
 const monthRange=off=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);const y=d.getFullYear(),m=d.getMonth();return{from:ymd(new Date(y,m,1)),to:ymd(new Date(y,m+1,0))}};
 
 /* ---------- stockage ---------- */
+const BK='madaCoursesPro.backups', LS='madaCoursesPro.lastSnap', LB='madaCoursesPro.lastBackup', MIGRATION_BACKUP_KEY='madaCoursesPro.migrationBackup';
+let storageLoadError=null, storageRawData=null;
+function createSafetyBackup(raw,reason){
+ if(typeof raw!=='string'||!raw)return;
+ let arr=[];
+ try{arr=JSON.parse(localStorage.getItem(BK)||'[]');if(!Array.isArray(arr))arr=[]}catch(e){arr=[]}
+ arr.unshift({at:Date.now(),reason,data:raw});
+ localStorage.setItem(BK,JSON.stringify(arr.slice(0,5)));
+ localStorage.setItem(MIGRATION_BACKUP_KEY,raw);
+}
 function seed(){return{v:3,settings:{budgetMensuel:0},models:[],courses:[],remises:[],stocks:[],shops:[],cats:CATS.slice(),products:[]}}
 function demo(){const o=demoData();o.stocks=[];o.shops=[];o.cats=CATS.slice();return o}
 function demoData(){
@@ -319,8 +368,46 @@ function demoData(){
       items:[ITEM('Riz',5,'kg',3000,'Riz et céréales',2800,true),ITEM('Tomate',2,'kapoaka',1200,'Légumes',1400,true),ITEM('Poisson',1,'kg',12000,'Poissons et fruits de mer',11000,true)]}],
     remises:[{id:uid(),date:iso(-2),amount:200000,comment:'Remise de démo'}]};
 }
-function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);o.stocks=o.stocks||[];o.shops=o.shops||[];o.cats=o.cats||CATS.slice();o.remises=o.remises||[];o.courses=o.courses||[];o.models=o.models||[];o.settings=o.settings||{budgetMensuel:0};o.products=o.products||[];return o}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));autoSnap()}catch(e){toast('Sauvegarde impossible sur cet appareil')}}
+function load(){
+ storageLoadError=null;storageRawData=null;
+ let raw;
+ try{raw=localStorage.getItem(KEY)}catch(error){storageLoadError=new Error('Lecture du stockage local impossible : '+(error.message||'accès refusé'));return seed()}
+ if(raw===null)return seed();
+ storageRawData=raw;
+ let o;
+ try{o=JSON.parse(raw)}catch(error){storageLoadError=new Error('Les données locales sont illisibles. Aucune donnée n’a été écrasée.');return seed()}
+ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!isObj(o)){storageLoadError=new Error('Structure locale invalide. Aucune donnée n’a été écrasée.');return seed()}
+ const version=Number.isFinite(Number(o.v))?Number(o.v):1;
+ if(version>3){storageLoadError=new Error('Ces données proviennent d’une version plus récente. Ouvre-les avec cette version pour éviter toute perte.');return seed()}
+ const arrayKeys=['courses','models','stocks','shops','remises','cats','products'];
+ for(const key of arrayKeys)if(o[key]!==undefined&&!Array.isArray(o[key])){storageLoadError=new Error('Structure locale invalide : rubrique '+key+'. Aucune donnée n’a été écrasée.');return seed()}
+ if(o.settings!==undefined&&!isObj(o.settings)){storageLoadError=new Error('Structure locale invalide : réglages. Aucune donnée n’a été écrasée.');return seed()}
+ o.courses=o.courses||[];o.models=o.models||[];
+ if(!o.courses.every(x=>isObj(x)&&Array.isArray(x.items))||!o.models.every(x=>isObj(x)&&Array.isArray(x.items))){storageLoadError=new Error('Structure locale invalide : courses ou modèles. Aucune donnée n’a été écrasée.');return seed()}
+ if(version<3){
+  try{createSafetyBackup(raw,'before-migration-v'+version+'-to-v3')}
+  catch(error){storageLoadError=new Error('Sauvegarde de sécurité impossible avant migration. Les données d’origine sont conservées.');return seed()}
+ }
+ const defaults=seed();
+ o={...defaults,...o};
+ o.settings={...defaults.settings,...(isObj(o.settings)?o.settings:{})};
+ o.stocks=Array.isArray(o.stocks)?o.stocks:[];
+ o.shops=Array.isArray(o.shops)?o.shops:[];
+ o.cats=Array.isArray(o.cats)?o.cats:CATS.slice();
+ o.remises=Array.isArray(o.remises)?o.remises:[];
+ o.courses=Array.isArray(o.courses)?o.courses:[];
+ o.models=Array.isArray(o.models)?o.models:[];
+ o.products=Array.isArray(o.products)?o.products:[];
+ o.v=3;
+ storageRawData=null;
+ return o;
+}
+function save(){
+ if(storageLoadError){toast('Écriture suspendue : restaure d’abord une sauvegarde valide. Les données locales n’ont pas été écrasées.');return false}
+ try{localStorage.setItem(KEY,JSON.stringify(db));autoSnap();return true}
+ catch(e){toast('Sauvegarde impossible sur cet appareil');return false}
+}
 
 /* ---------- état ---------- */
 let db=load();
@@ -516,7 +603,7 @@ function vGuide(){
  <h3>8. Licence et Cloud</h3><p>Dans <b>Réglages → AppForge V3 / Licence & Cloud</b>, démarrez l'essai ou saisissez votre code de licence. L'accès Cloud est conditionné par un statut de licence/essai actif. Le stockage Android sécurisé est utilisé lorsque disponible; en HTML seul, les jetons sont conservés dans le stockage local du navigateur.</p>
  <h3>9. Confidentialité et sécurité</h3><p>Les données de gestion restent locales par défaut. Activez un PIN depuis Réglages si vous souhaitez verrouiller l'accès à l'application. La biométrie dépend de la prise en charge Android.</p>
  <div class="actions"><button class="pri" data-act="tab" data-v="accueil">Retour à l'accueil</button><button data-act="tab" data-v="reglages">Ouvrir les réglages</button></div></section>
- <section class="card"><h2>ℹ️ Application & licence</h2><div class="kpis">${kpi('Application','Mada Courses')}${kpi('Version','1.6.2 Premium UX & thèmes + Malagasy')}${kpi('Android','API 23+ · Android 6.0+ (variante API23 et API29)')}${kpi('Licence','Essai 72 h / licence AppForge')}</div><p class="muted">Les fonctions Cloud nécessitent un essai ou une licence valide. Une licence n'est pas confirmée simplement par l'installation de l'application. Consultez la section Licence & Cloud dans Réglages pour vérifier l'état réel.</p></section>`;
+ <section class="card"><h2>ℹ️ Application & licence</h2><div class="kpis">${kpi('Application','Mada Courses')}${kpi('Version','1.6.8 Premium · quotas fiabilisés & icônes SVG')}${kpi('Android','API 23+ · Android 6.0+ (variante API23 et API29)')}${kpi('Licence','Essai 72 h / licence AppForge')}</div><p class="muted">Les fonctions Cloud nécessitent un essai ou une licence valide. Une licence n'est pas confirmée simplement par l'installation de l'application. Consultez la section Licence & Cloud dans Réglages pour vérifier l'état réel.</p></section>`;
 }
 function vReglages(){
  const appName=db.settings.appName||'MADA COURSES';
@@ -527,12 +614,11 @@ function vReglages(){
  <div class='card'><h3>Pour commencer</h3><p class='muted'>Vos données sont conservées localement. Effectuez régulièrement une sauvegarde.</p></div>`;
 }
 
-const BK='madaCoursesPro.backups', LS='madaCoursesPro.lastSnap', LB='madaCoursesPro.lastBackup';
 function cats(){return db.cats||CATS}
 function globalKpi(){const rec=db.remises.reduce((s,r)=>s+r.amount,0),dep=db.courses.reduce((s,c)=>s+spent(c.items),0);return `<div class='kpis' style='margin-bottom:12px'>${kpi('Recettes (argent remis)',money(rec))}${kpi('D\u00e9penses totales',money(dep))}${kpi('Solde',money(rec-dep))}</div>`}
 function autoSnap(){const last=+(localStorage.getItem(LS)||0);if(Date.now()-last<2*864e5)return;try{let arr=[];try{arr=JSON.parse(localStorage.getItem(BK)||'[]')}catch(e){}arr.unshift({at:Date.now(),data:JSON.stringify(db)});localStorage.setItem(BK,JSON.stringify(arr.slice(0,5)));localStorage.setItem(LS,String(Date.now()))}catch(e){}}
-function backupDue(){return db.courses.length>0&&Date.now()-(+(localStorage.getItem(LB)||0))>2*864e5}
-function bannerBackup(){return backupDue()?`<div class='card warn'>\ud83d\udcbe Sauvegarde recommand\u00e9e tous les 2 jours. <div class='actions'><button class='sm pri' data-act='exportJSON'>T\u00e9l\u00e9charger</button><button class='sm' data-act='dismissBackup'>Plus tard</button></div></div>`:''}
+function backupDue(){const hasData=(db.courses?.length||0)+(db.models?.length||0)+(db.products?.length||0)+(db.stocks?.length||0)+(db.remises?.length||0)>0;let last=0;try{last=+(localStorage.getItem(LB)||0)}catch(e){}return hasData&&Date.now()-last>7*864e5}
+function bannerBackup(){return backupDue()?`<div class='card warn'>\ud83d\udcbe Export de sauvegarde recommandé au moins tous les 7 jours. <div class='actions'><button class='sm pri' data-act='exportJSON'>T\u00e9l\u00e9charger</button><button class='sm' data-act='dismissBackup'>Plus tard</button></div></div>`:''}
 function download(name,type,text){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function exportJSON(){download('mada-courses-'+iso()+'.json','application/json',JSON.stringify(db,null,2));localStorage.setItem(LB,String(Date.now()));toast('Sauvegarde t\u00e9l\u00e9charg\u00e9e')}
 function exportCSV(){const rows=[['date','moment','type_lieu','lieu','produit','categorie','quantite','unite','estime','paye','achete']];db.courses.forEach(c=>c.items.forEach(i=>rows.push([c.date,PERIODS[c.period]||c.period,PLACES[c.place]||'',c.lieu,i.name,i.cat,i.qty,i.unit,i.est,i.price??'',i.bought?'oui':'non'])));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');download('mada-achats-'+iso()+'.csv','text/csv',csv);toast('Export CSV t\u00e9l\u00e9charg\u00e9')}
@@ -540,7 +626,7 @@ function reglagesExtra(){
   const last=+(localStorage.getItem(LB)||0), snap=+(localStorage.getItem(LS)||0);
   const lastTxt=last?new Date(last).toLocaleString('fr-FR'):'jamais';
   const snapTxt=snap?new Date(snap).toLocaleString('fr-FR'):'jamais';
-  return `<div class='card'><h3>Sauvegarde et restauration</h3><p class='muted'>Sauvegarde automatique dans le navigateur tous les 2 jours (5 derni\u00e8res conserv\u00e9es). Derni\u00e8re sauvegarde automatique : ${snapTxt}. Dernier fichier t\u00e9l\u00e9charg\u00e9 : ${lastTxt}.</p>
+  return `<div class='card'><h3>Sauvegarde et restauration</h3><p class='muted'>Sauvegarde automatique locale tous les 2 jours (5 dernières conservées). Rappel d’export après 7 jours sans téléchargement. Derni\u00e8re sauvegarde automatique : ${snapTxt}. Dernier fichier t\u00e9l\u00e9charg\u00e9 : ${lastTxt}.</p>
   <div class='actions'><button class='pri' data-act='exportJSON'>T\u00e9l\u00e9charger une sauvegarde (.json)</button><button data-act='exportCSV'>Exporter les achats (.csv)</button></div>
   <div class='lbl' style='margin-top:10px'>Restaurer depuis un fichier .json<input type='file' id='imp' accept='.json,application/json'></div></div>
   <div class='card'><h3>Cat\u00e9gories</h3>${cats().map(c=>`<div class='row'><div class='grow'>${esc(c)}</div><button class='sm dng' data-act='delCat' data-v='${esc(c)}'>\u2715</button></div>`).join('')}<div class='add'><input id='nc' placeholder='Nouvelle cat\u00e9gorie'><button data-act='addCat'>Ajouter</button></div></div>
@@ -564,11 +650,12 @@ function rateOf(s){const h=(s.hist||[]).slice().sort((a,b)=>a[0].localeCompare(b
 /* ---------- actions ---------- */
 
 /* License access guard: business mutations require a recently verified active trial/license. Offline grace is 48h from last server check. */
-async function madaBusinessAccess(){try{const r=await madaCloudRecord(),now=Date.now(),verified=Date.parse(r?.lastStatusAt||'');if(!r)return{ok:false,reason:'Essai non démarré. Connecte-toi pour activer l’essai gratuit de 72 h.'};if(!r.licenseToken)return{ok:false,reason:'Aucun essai ou licence active. Connexion requise.'};if(r.expiresAt&&now>=Date.parse(r.expiresAt))return{ok:false,reason:'Essai 72 h expiré. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.'};if(r.lastStatusActive===false)return{ok:false,reason:'Licence inactive ou expirée. Sauvegarde/export uniquement.'};if(!verified||now-verified>48*60*60*1000)return{ok:false,reason:'Vérification en ligne requise : délai hors ligne de 48 h dépassé.'};return{ok:true}}catch{return{ok:false,reason:'Statut licence non vérifiable. Connexion requise; sauvegarde/export uniquement.'}}}
-async function madaBusinessGuard(){const a=await madaBusinessAccess();if(a.ok)return true;toast(a.reason);return false}
+async function madaBusinessAccess(){try{const r=await madaCloudRecord(),now=Date.now(),verified=Date.parse(r?.lastStatusAt||''),expiries=[Date.parse(r?.serverExpiresAt||''),Date.parse(r?.expiresAt||'')].filter(Number.isFinite),expiry=expiries.length?Math.min(...expiries):NaN;if(!r)return{ok:false,reason:'Essai non démarré. Connecte-toi pour activer l’essai gratuit de 72 h.'};if(!r.licenseToken)return{ok:false,reason:'Aucun essai ou licence active. Connexion requise.'};if(Number.isFinite(expiry)&&now>=expiry)return{ok:false,reason:r.kind==='trial'?'Essai gratuit 72 h expiré. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.':'Licence expirée. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.'};if(r.lastStatusActive!==true)return{ok:false,reason:'Licence ou essai non confirmé par le serveur. Connexion requise; sauvegarde/export uniquement.'};if(!Number.isFinite(verified)||now-verified>48*60*60*1000)return{ok:false,reason:'Vérification en ligne requise : délai hors ligne de 48 h dépassé.'};return{ok:true}}catch{return{ok:false,reason:'Statut licence non vérifiable. Connexion requise; sauvegarde/export uniquement.'}}}
+let madaAccessCache=null;
+async function madaBusinessGuard(){const a=await madaBusinessAccess();madaAccessCache=a;if(a.ok)return true;toast(a.reason);return false}
 
-function act(a,d){
-  if(!['exportJSON','exportCSV','dismissBackup','tab','quickCancel'].includes(a)&&!madaBusinessGuard())return;
+async function act(a,d){
+  if(!['exportJSON','exportCSV','exportRaw','dismissBackup','tab','quickCancel'].includes(a)&&!(await madaBusinessGuard()))return;
   switch(a){
     case 'tab': ui.tab=d.v; ui.courseId=null; ui.modelId=null; document.body.classList.remove('menu-open'); break;
     case 'menuToggle': document.body.classList.toggle('menu-open'); break;
@@ -620,6 +707,7 @@ function act(a,d){
     case 'validateCourse': {const c=db.courses.find(x=>x.id===d.id);if(!c||c.validated)break;const bought=c.items.filter(i=>i.bought&&i.price!=null);if(!bought.length){toast('Aucun article achet\u00e9 \u00e0 valider');break}db.stocks.forEach(s=>{if(!s.last||c.date<=s.last)return;const days=(Date.parse(c.date)-Date.parse(s.last))/864e5;const ex=Math.min(s.qty,Math.round(rateOf(s)*days*100)/100);if(ex>0){s.qty=Math.round((s.qty-ex)*100)/100;s.exits=Math.round((s.exits+ex)*100)/100}});
 bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.trim().toLowerCase()&&x.unit===i.unit);if(!s){s={id:uid(),name:i.name,qty:0,unit:i.unit,min:0,expiry:'',entries:0,exits:0,last:'',hist:[]};db.stocks.push(s)}if(!s.last||c.date>s.last)s.last=c.date;s.hist=(s.hist||[]).concat([[c.date,i.qty]]);s.qty=Math.round((s.qty+i.qty)*100)/100;s.entries+=i.qty});c.validated=true;toast('Course valid\u00e9e : stocks mis \u00e0 jour');break}
     case 'exportJSON': exportJSON();break;
+    case 'exportRaw': if(storageRawData!==null)download('mada-courses-recovery-raw-'+iso()+'.json','application/json',storageRawData);else toast('Aucune donnée brute à exporter');break;
     case 'exportCSV': exportCSV();break;
     case 'dismissBackup': localStorage.setItem(LB,String(Date.now()));break;
     case 'addCat': {const v=$('#nc').value.trim();if(v&&!cats().includes(v)){db.cats=[...cats(),v]}break}
@@ -628,6 +716,7 @@ bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.
     case 'delShop': if(sure('ds'+d.id)){db.shops=db.shops.filter(x=>x.id!==d.id)}break;
     case 'toggleTheme': document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';break;
     case 'addProd': {const n=$('#pr_n').value.trim();if(!n){toast('Nom du produit requis');break}if((db.products||[]).some(p=>p.name.trim().toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr'))){toast('Ce produit existe déjà. Modifie sa fiche dans la liste.');break}db.products=[...(db.products||[]),{id:uid(),name:n,cat:$('#pr_c').value,unit:$('#pr_u').value.trim()||'pièce',ref:num($('#pr_p').value)}];toast('Produit créé');break;}
+    case 'delProd': {const product=(db.products||[]).find(p=>p.id===d.id);if(!product)break;if(sure('dp'+d.id)){db.products=(db.products||[]).filter(p=>p.id!==d.id);toast('Produit retiré du catalogue. Les historiques et stocks existants sont conservés.')}break;}
     case 'resetAll': if(sure('reset')){db=seed();ui.courseId=null;ui.modelId=null;ui.updFor=null;toast('Toutes les données ont été effacées')}break;
     case 'loadDemo': if(sure('demo')){db=demo();ui.courseId=null;ui.modelId=null;ui.updFor=null;toast('Données de démo chargées')}break;
     case 'pickUpd': ui.updFor=d.id;break;
@@ -641,8 +730,8 @@ bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.
   }
 }
 function syncItemStock(i,forceRemove=false){if(!i||i._stockSyncDemo)return;const applied=Number(i.stockAppliedQty)||0;const wanted=forceRemove?0:(i.bought?Number(i.qty)||0:0);const delta=wanted-applied;if(Math.abs(delta)<1e-9)return;const key=n=>String(n||'').trim().toLocaleLowerCase('fr');const st=db.stocks.find(x=>key(x.name)===key(i.name)&&key(x.unit)===key(i.unit));if(!st)return;st.qty-=delta;st.exits=Math.max(0,(Number(st.exits)||0)+delta);st.last=iso();st.hist=st.hist||[];st.hist.push({date:iso(),qty:Math.abs(delta),dir:delta>0?'out':'in',source:'course',itemId:i.id});i.stockAppliedQty=wanted;}
-function setField(el){
-  if(!madaBusinessGuard())return;
+async function setField(el){
+  if(!(await madaBusinessGuard()))return;
   const d=el.dataset, v=el.type==='checkbox'?el.checked:el.value;
   if(d.set==='item'){
     const o=owner(d.kind,d.owner), i=o&&o.items.find(x=>x.id===d.iid);
@@ -666,15 +755,30 @@ function quickCreateModal(){
  if(ui.quickProduct)return '<div class="qc-overlay"><div class="qc-card"><h2>Nouveau produit</h2><p>Ajout au catalogue et à la course.</p><label>Nom<input id="qcProductName" maxlength="80"></label><label>Catégorie<select id="qcProductCat">'+cats().map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label><label>Unité<input id="qcProductUnit" value="pièce"></label><label>Prix estimé<input id="qcProductPrice" type="number" min="0" value="0"></label><div class="qc-actions"><button data-act="quickCancel">Annuler</button><button class="pri" data-act="quickSaveProduct">Créer et ajouter</button></div></div></div>';
  return '';
 }
-function madaLockBanner(){const a=madaBusinessAccess();if(a.ok)return '';return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(a.reason)+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>'}
+function madaLockBanner(){
+ if(!madaAccessCache)return '<div class="card muted" role="status">Vérification du statut de licence…</div>';
+ if(madaAccessCache.ok)return '';
+ return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(madaAccessCache.reason||'Statut de licence non confirmé.')+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>';
+}
+async function madaUpdateAccessCache(refreshUI=true){
+ const state=await madaBusinessAccess();
+ madaAccessCache=state;
+ if(!storageLoadError){const banner=document.getElementById('madaLicenseLockBanner');if(banner)banner.innerHTML=madaLockBanner();if(refreshUI)render();}
+ return state;
+}
 
+function storageRecoveryView(){
+ const reason=storageLoadError?.message||'Erreur de lecture des données locales.';
+ return '<section class="card warn"><h2>Récupération des données nécessaire</h2><p>'+esc(reason)+'</p><p>Le contenu local d’origine est conservé. Aucune nouvelle donnée n’a été écrite par-dessus.</p><p>Importe une sauvegarde JSON valide pour reprendre l’utilisation de l’application.</p>'+(storageRawData!==null?'<div class="actions"><button class="sm" data-act="exportRaw">Exporter le fichier local brut</button></div>':'')+'<label class="lbl">Restaurer une sauvegarde JSON<input type="file" id="imp" accept=".json,application/json"></label></section>';
+}
 function render(){
+  if(storageLoadError){$('#app').innerHTML=storageRecoveryView();return}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
   document.querySelectorAll('.side-link').forEach(b=>b.classList.toggle('active',b.dataset.v===ui.tab));
   const V={accueil:vAccueil,courses:vCourses,modeles:vModeles,historique:vHistorique,budget:vBudget,stocks:vStocks,catalogue:vCatalogue,rapports:vRapports,guide:vGuide,reglages:vReglages};
   try{
     if(typeof V[ui.tab]!=='function')throw new Error('Vue inconnue : '+ui.tab);
-    $('#app').innerHTML=bannerBackup()+madaLockBanner()+V[ui.tab]()+quickCreateModal();
+    $('#app').innerHTML=bannerBackup()+'<div id="madaLicenseLockBanner">'+madaLockBanner()+'</div>'+V[ui.tab]()+quickCreateModal();
     if(ui.tab==='reglages'){madaCloudRenderSecureLabel();madaRefreshLicenseStatus();madaRefreshBiometricCapability();}
     madaV3CompactActionButtons();
   applyTheme();applyBranding();applyLanguage();
@@ -685,15 +789,15 @@ function render(){
 }
 
 /* ---------- événements ---------- */
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const sec=e.target.closest('[data-sec]');if(sec){(async()=>{try{const action=sec.dataset.sec;if(action==='saveBrand'){const name=document.getElementById('appNameInput').value.trim();if(!name)throw Error('Nom obligatoire.');db.settings.appName=name.slice(0,32);const file=document.getElementById('brandPhotoInput').files[0];if(file)await new Promise((resolve,reject)=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024)return reject(Error('Image invalide : 2 Mo maximum.'));const r=new FileReader();r.onerror=()=>reject(Error('Lecture impossible'));r.onload=()=>{db.settings.brandPhoto=String(r.result);resolve()};r.readAsDataURL(file)});save();applyBranding();toast('Personnalisation enregistrée.')}else if(action==='language'){const lang=sec.dataset.lang;if(!['fr','mg'].includes(lang))throw Error('Langue invalide.');db.settings.language=lang;save();render();toast(lang==='mg'?'Fiteny Malagasy voafidy.':'Langue française sélectionnée.')}else if(action==='theme'){const t=sec.dataset.theme;if(!['auto','light','dark','forest','royal','rose'].includes(t))throw Error('Thème invalide.');db.settings.theme=t;save();applyTheme();toast('Thème appliqué : '+t)}else if(action==='clearBrand'){db.settings.brandPhoto='';save();applyBranding();toast('Photo réinitialisée.')}else if(action==='savePin'){const a=document.getElementById('pinNew').value,b=document.getElementById('pinConfirm').value;if(!/^\d{4,8}$/.test(a)||a!==b)throw Error('PIN invalide ou confirmation différente.');db.settings.pinSalt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();db.settings.pinHash=await pinDigest(a,db.settings.pinSalt);db.settings.pinEnabled=true;save();toast('PIN activé.')}else if(action==='disablePin'){db.settings.pinEnabled=false;db.settings.biometricEnabled=false;save();toast('Verrouillage désactivé.')}else if(action==='testBiometric'){if(!db.settings.pinHash)throw Error('Configure d’abord un PIN.');if(window.AndroidBridge?.authenticateBiometric)AndroidBridge.authenticateBiometric();else toast('Biométrie disponible uniquement dans l’application Android.')} }catch(err){toast(err.message||'Erreur de sécurité.')}})();return;}
   const el=e.target.closest('[data-act]');
   if(!el)return;
-  act(el.dataset.act,el.dataset);
-  save();render();
+  try{await act(el.dataset.act,el.dataset);save();render();}
+  catch(error){console.error('Mada Courses action error',error);toast(error?.message||'Action impossible.');}
 });
-document.addEventListener('change',e=>{
-  if(e.target.dataset&&e.target.dataset.set)setField(e.target);
+document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.set)await setField(e.target);
   if(e.target.id==='pinEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Crée d’abord un PIN.')}else{db.settings.pinEnabled=e.target.checked;save()}}
   if(e.target.id==='biometricEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Configure d’abord un PIN avant la biométrie.')}else{db.settings.biometricEnabled=e.target.checked;save()}}
   if(e.target.id==='brandPhotoInput'&&e.target.files[0])applyBrandPhoto(e.target.files[0]);
@@ -714,8 +818,10 @@ document.addEventListener('change',e=>{
     try{
       const imported=JSON.parse(String(reader.result||''));
       const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-      const arrays=['courses','models','stocks','shops','remises'];
-      if(!isObj(imported)||!Array.isArray(imported.courses)||!Array.isArray(imported.models))throw new Error('Structure de sauvegarde invalide');
+      const arrays=['courses','models','stocks','shops','remises','cats','products'];
+      if(!isObj(imported)||!Array.isArray(imported.courses)||!Array.isArray(imported.models)|| (imported.settings!==undefined&&!isObj(imported.settings)))throw new Error('Structure de sauvegarde invalide');
+      if(!imported.courses.every(x=>isObj(x)&&Array.isArray(x.items))||!imported.models.every(x=>isObj(x)&&Array.isArray(x.items)))throw new Error('Structure de sauvegarde invalide : courses ou modèles');
+      if(Number(imported.v||1)>3)throw new Error('Sauvegarde créée par une version plus récente. Restauration annulée.');
       for(const key of arrays)if(imported[key]!==undefined&&!Array.isArray(imported[key]))throw new Error('Rubrique invalide : '+key);
       if(!imported.courses.every(c=>isObj(c)&&Array.isArray(c.items))||!imported.models.every(m=>isObj(m)&&Array.isArray(m.items)))throw new Error('Contenu des courses ou modèles invalide');
       const defaults=seed();
@@ -726,9 +832,11 @@ document.addEventListener('change',e=>{
       restored.remises=Array.isArray(imported.remises)?imported.remises:[];
       restored.cats=Array.isArray(imported.cats)?imported.cats:CATS.slice();
       restored.products=Array.isArray(imported.products)?imported.products:[];
-      const before=localStorage.getItem(KEY);
-      try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;localStorage.setItem(LS,'0');save();}
-      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);throw new Error('Espace de stockage insuffisant : données précédentes conservées');}
+      restored.v=3;
+      const before=localStorage.getItem(KEY),previousDb=db,previousLoadError=storageLoadError,previousRawData=storageRawData;
+      if(before!==null)createSafetyBackup(before,'before-restore');
+      try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;storageLoadError=null;storageRawData=null;localStorage.setItem(LS,'0');if(!save())throw new Error('Écriture de la sauvegarde restaurée impossible');}
+      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);db=previousDb;storageLoadError=previousLoadError;storageRawData=previousRawData;throw new Error('Restauration interrompue : données précédentes conservées');}
       ui.courseId=null;ui.modelId=null;ui.updFor=null;ui.tab='accueil';render();toast('Restauration terminée : données importées et enregistrées');
     }catch(err){toast(err.message||'Fichier invalide : restauration annulée')}
     finally{e.target.value=''}
@@ -769,13 +877,127 @@ async function madaRestoreCloud(){const {token,...remote}=await madaReadCloudSna
 async function madaR2Smoke(){const token=await madaCloudToken();const fileId='mada-courses-r2-smoke';const {data:list}=await madaCloudRequest('/v1/cloud/files',{},token);const old=(list.items||[]).find(x=>x.fileId===fileId);const expected=Number(old?.revision||0);const bytes=new TextEncoder().encode(JSON.stringify({test:'Mada Courses R2',productId:MADA_CLOUD_PRODUCT,at:new Date().toISOString(),nonce:crypto.randomUUID?crypto.randomUUID():String(Date.now())}));const sha=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',value)),x=>x.toString(16).padStart(2,'0')).join('');const localHash=await sha(bytes);const put=await madaNativeBinaryRequest(MADA_CLOUD_API+'/v1/cloud/file?fileId='+encodeURIComponent(fileId),'PUT',{Authorization:'Bearer '+token,'X-AppForge-Expected-Revision':String(expected),'Content-Type':'application/octet-stream'},bytes);const saved=await put.json().catch(()=>({}));if(!put.ok)throw Error(saved.error||'Upload R2 HTTP '+put.status);const get=await madaNativeBinaryRequest(MADA_CLOUD_API+'/v1/cloud/file?fileId='+encodeURIComponent(fileId),'GET',{Authorization:'Bearer '+token},null);if(!get.ok)throw Error('Téléchargement R2 HTTP '+get.status);const received=new Uint8Array(await get.arrayBuffer()),downloadHash=await sha(received),headerHash=get.headers.get('X-AppForge-SHA256');if(localHash!==downloadHash||localHash!==headerHash||saved.sha256!==localHash)throw Error('Contrôle SHA-256 incorrect après téléchargement.');madaCloudMessage('Test R2 réussi : upload, téléchargement et SHA-256 identiques · révision '+saved.revision+'.');}
 async function madaR2UploadSelectedFile(){const input=document.getElementById('madaR2File'),file=input?.files?.[0];if(!file)throw Error('Choisis d’abord un fichier à envoyer.');const maxBytes=10*1024*1024;if(file.size<=0)throw Error('Le fichier est vide.');if(file.size>maxBytes)throw Error('Fichier trop volumineux : limite 10 Mio.');const token=await madaCloudToken(),installationId=await madaInstallationId();const safeInstall=installationId.replace(/[^A-Za-z0-9_-]/g,'').slice(0,18)||'device';const fileId='mada-file-test-'+safeInstall;const {data:list}=await madaCloudRequest('/v1/cloud/files',{},token);const existing=(list.items||[]).find(x=>x.fileId===fileId);const expectedRevision=Number(existing?.revision||0);madaCloudMessage('Calcul SHA-256 et envoi du fichier « '+file.name+' »…');const bytes=await file.arrayBuffer();const sha=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',value)),x=>x.toString(16).padStart(2,'0')).join('');const localHash=await sha(bytes);const put=await madaNativeBinaryRequest(MADA_CLOUD_API+'/v1/cloud/file?fileId='+encodeURIComponent(fileId),'PUT',{Authorization:'Bearer '+token,'X-AppForge-Expected-Revision':String(expectedRevision),'Content-Type':'application/octet-stream'},bytes);const saved=await put.json().catch(()=>({}));if(!put.ok)throw Error(saved.error||'Upload R2 HTTP '+put.status);const get=await madaNativeBinaryRequest(MADA_CLOUD_API+'/v1/cloud/file?fileId='+encodeURIComponent(fileId),'GET',{Authorization:'Bearer '+token},null);if(!get.ok)throw Error('Téléchargement R2 HTTP '+get.status);const received=await get.arrayBuffer(),downloadHash=await sha(received),headerHash=get.headers.get('X-AppForge-SHA256');if(localHash!==downloadHash||localHash!==headerHash||saved.sha256!==localHash)throw Error('Échec du contrôle SHA-256 : le fichier téléchargé ne correspond pas à l’original.');const blob=new Blob([received],{type:file.type||'application/octet-stream'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);madaCloudMessage('Test R2 réussi : « '+file.name+' » · '+file.size.toLocaleString('fr-FR')+' octets · upload + téléchargement vérifiés · SHA-256 identique · révision '+saved.revision+'. Le fichier téléchargé est enregistré dans les Téléchargements sur Android.');await madaCloudQuota();}
 function madaLicenseStateMessage(text,error=false){const box=document.getElementById('madaLicenseState');if(!box)return;box.innerHTML='<b>État réel de la licence</b><p '+(error?'class="warn"':'class="muted"')+'>'+esc(text)+'</p><button data-cloud="status">Actualiser le statut licence</button>'}
-async function madaRefreshLicenseStatus(){const box=document.getElementById('madaLicenseState');if(!box)return;try{const record=await madaCloudRecord();if(!record||!record.licenseToken){madaLicenseStateMessage('Aucun essai ni code de licence enregistré sur cet appareil.');return}const installationId=await madaInstallationId();const {data}=await madaCloudRequest('/v1/status',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,token:record.licenseToken,installationId})});const active=!!data.active;record.lastStatusAt=new Date().toISOString();record.lastStatusActive=active;record.serverExpiresAt=data.expiresAt||record.expiresAt||null;await madaSaveCloudRecord(record);const kind=record.kind==='trial'?'Essai gratuit 72 h':'Licence AppForge';const expiry=data.expiresAt||record.expiresAt||null;const details=[kind,active?'ACTIVE':'INACTIF / EXPIRÉ',expiry?'Expiration : '+new Date(expiry).toLocaleString('fr-FR'):'Expiration non communiquée par le serveur'];const extra=data.licenseType||data.type||data.plan||'';if(extra)details.splice(1,0,String(extra));madaLicenseStateMessage(details.join(' · ')+(data.error?' · '+data.error:''),!active);return data}catch(error){madaLicenseStateMessage('STATUT NON VÉRIFIÉ — '+(error.message||'Erreur réseau/Worker'),true)}}
-async function madaCloudQuota(){const token=await madaCloudToken();const {data}=await madaCloudRequest('/v1/cloud/quota',{},token);const d=data.d1||{},r=data.r2||{};const box=document.getElementById('madaCloudQuota');if(box)box.innerHTML='<div class="kpi"><small>D1 utilisé / max.</small><b>'+Number(d.usedBytes||0).toLocaleString('fr-FR')+' / '+Number(d.maxBytes||0).toLocaleString('fr-FR')+' o</b></div><div class="kpi"><small>R2 fichiers</small><b>'+Number(r.fileCount||0)+' / '+Number(r.maxFiles||0)+'</b></div><div class="kpi"><small>R2 utilisé / max.</small><b>'+Number(r.usedBytes||0).toLocaleString('fr-FR')+' / '+Number(r.maxBytes||0).toLocaleString('fr-FR')+' o</b></div>';madaCloudMessage('Quotas actualisés depuis le Worker. R2 '+(r.available?'disponible':'indisponible')+'.');}
-document.addEventListener('click',e=>{const button=e.target.closest('[data-cloud]');if(!button)return;const action=button.dataset.cloud;button.disabled=true;Promise.resolve().then(async()=>{if(action==='activate')await madaActivateLicense();else if(action==='trial')await madaStartTrial();else if(action==='read')await madaReadCloudSnapshot();else if(action==='push')await madaPushCloud();else if(action==='restore')await madaRestoreCloud();else if(action==='r2')await madaR2Smoke();else if(action==='upload-file')await madaR2UploadSelectedFile();else if(action==='quota')await madaCloudQuota();else if(action==='status')await madaRefreshLicenseStatus()}).catch(error=>madaCloudMessage(error.message||'Erreur Cloud inconnue.',true)).finally(()=>{button.disabled=false})});
-function madaV3CompactActionButtons(){const iconMap={newCourse:'＋',quick:'🛒',closeCourse:'↩',openCourse:'🧾',addItem:'＋',delItem:'🗑',newProductFromSelection:'🏷',newModelForCourse:'📋',addRemise:'＋',saveBudget:'💾',dupCourse:'⧉',courseToModel:'📋',validateCourse:'✓',stockToCourse:'🛒',stockAdd:'＋',stockMove:'↕',stockDel:'🗑',delRemise:'🗑',exportJSON:'⬇',exportCSV:'⬇',tab:'⌂',saveBrand:'💾',clearBrand:'↺',savePin:'🔒',disablePin:'🔓',testBiometric:'👆',menuToggle:'☰',menuClose:'×'};document.querySelectorAll('button[data-act],button[data-cloud],button[data-sec]').forEach(b=>{if(b.dataset.v3CompactDone)return;let key=b.dataset.act||b.dataset.cloud||b.dataset.sec;let icon=iconMap[key]||({'activate':'🔑','trial':'⏱','status':'↻','read':'☁','push':'⬆','restore':'⬇','quota':'📊','language':'🌐','theme':'🎨'}[key]||'•');let label=(b.textContent||'').trim().replace(/^[＋+✓↩🗑⬇⬆⧉☁🔑⏱↻📊🌐🎨•⌂☰×🛒📋💾🔒🔓👆]+\s*/,'');if(!label)label=key;b.dataset.v3CompactDone='1';b.setAttribute('aria-label',label);b.title=label;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span class="v3-action-caption">'+label+'</span>';});}
+async function madaRefreshLicenseStatus(){const box=document.getElementById('madaLicenseState');if(!box)return;try{const record=await madaCloudRecord();if(!record||!record.licenseToken){madaLicenseStateMessage('Aucun essai ni code de licence enregistré sur cet appareil.');await madaUpdateAccessCache(false);return}const installationId=await madaInstallationId();const {data}=await madaCloudRequest('/v1/status',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,token:record.licenseToken,installationId})});const active=!!data.active;record.lastStatusAt=new Date().toISOString();record.lastStatusActive=active;record.serverExpiresAt=data.expiresAt||record.expiresAt||null;await madaSaveCloudRecord(record);const kind=record.kind==='trial'?'Essai gratuit 72 h':'Licence AppForge';const expiry=data.expiresAt||record.expiresAt||null;const details=[kind,active?'ACTIVE':'INACTIF / EXPIRÉ',expiry?'Expiration : '+new Date(expiry).toLocaleString('fr-FR'):'Expiration non communiquée par le serveur'];const extra=data.licenseType||data.type||data.plan||'';if(extra)details.splice(1,0,String(extra));madaLicenseStateMessage(details.join(' · ')+(data.error?' · '+data.error:''),!active);await madaUpdateAccessCache(false);return data}catch(error){madaLicenseStateMessage('STATUT NON VÉRIFIÉ — '+(error.message||'Erreur réseau/Worker'),true);await madaUpdateAccessCache(false)}}
+async function madaCloudQuota(){
+ const box=document.getElementById('madaCloudQuota');
+ if(!box)throw Error('Zone des quotas introuvable.');
+ const previousMarkup=box.innerHTML;
+ const button=document.querySelector('[data-cloud="quota"]');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ box.innerHTML='<div class="quota-state" role="status">Actualisation des quotas en cours…</div>';
+ try{
+  const token=await madaCloudToken(true);
+  const {data,response}=await madaCloudRequest('/v1/cloud/quota',{},token);
+  if(!data||data.ok===false)throw Error(data?.error||'Réponse de quotas invalide.');
+  const d=data.d1||{},r=data.r2||{};
+  const valid=n=>Number.isFinite(Number(n))&&n!==null&&n!==undefined;
+  const fmt=n=>valid(n)?Number(n).toLocaleString('fr-FR')+' o':'Indisponible';
+  const pct=n=>valid(n)?Math.max(0,Math.min(100,Number(n))):0;
+  const dUsed=valid(d.usedBytes)?Number(d.usedBytes):null,dMax=valid(d.maxBytes)?Number(d.maxBytes):null;
+  const rUsed=valid(r.usedBytes)?Number(r.usedBytes):null,rMax=valid(r.maxBytes)?Number(r.maxBytes):null;
+  const dPct=dUsed!==null&&dMax>0?dUsed/dMax*100:0,rPct=valid(r.percentUsed)?Number(r.percentUsed):(rUsed!==null&&rMax>0?rUsed/rMax*100:0);
+  box.innerHTML='<div class="kpi"><small>D1 utilisé / plafond</small><b>'+fmt(dUsed)+' / '+fmt(dMax)+'</b><div class="quota-track"><i style="width:'+pct(dPct)+'%"></i></div></div>'+
+   '<div class="kpi"><small>R2 fichiers</small><b>'+(valid(r.fileCount)?Number(r.fileCount).toLocaleString('fr-FR'):'—')+' / '+(valid(r.maxFiles)?Number(r.maxFiles).toLocaleString('fr-FR'):'—')+'</b></div>'+
+   '<div class="kpi"><small>R2 utilisé / plafond</small><b>'+fmt(rUsed)+' / '+fmt(rMax)+'</b><div class="quota-track"><i style="width:'+pct(rPct)+'%"></i></div></div>'+
+   '<div class="kpi"><small>R2 disponible</small><b>'+(r.available===true?'Oui':r.available===false?'Non':'Non renseigné')+'</b></div>';
+  const now=new Date().toLocaleString('fr-FR');
+  box.insertAdjacentHTML('beforeend','<p class="quota-updated">Dernière vérification : '+esc(now)+' · HTTP '+(response?.status||'OK')+'</p>');
+  madaCloudMessage('Quotas actualisés depuis le Worker AppForge.',false);
+  return data;
+ }catch(error){
+  box.innerHTML=(previousMarkup?previousMarkup:'')+'<div class="quota-state quota-error" role="alert">Actualisation impossible : '+esc(error.message||'Erreur inconnue')+(error.status?' (HTTP '+Number(error.status)+')':'')+'. Les dernières valeurs affichées sont conservées.</div>';
+  madaCloudMessage(error.message||'Échec de l’actualisation des quotas.',true);
+  throw error;
+ }finally{
+  if(button){button.disabled=false;button.removeAttribute('aria-busy');}
+ }
+}
+document.addEventListener('click',e=>{const button=e.target.closest('[data-cloud]');if(!button)return;const action=button.dataset.cloud;button.disabled=true;Promise.resolve().then(async()=>{if(action==='activate')await madaActivateLicense();else if(action==='trial')await madaStartTrial();else if(action==='read')await madaReadCloudSnapshot();else if(action==='push')await madaPushCloud();else if(action==='restore')await madaRestoreCloud();else if(action==='r2')await madaR2Smoke();else if(action==='upload-file')await madaR2UploadSelectedFile();else if(action==='quota')await madaCloudQuota();else if(action==='status')await madaRefreshLicenseStatus();await madaUpdateAccessCache()}).catch(error=>madaCloudMessage(error.message||'Erreur Cloud inconnue.',true)).finally(()=>{button.disabled=false})});
+function madaV3CompactActionButtons(){
+ const iconMap={newCourse:'plus',quick:'shopping-bag',closeCourse:'close',openCourse:'file',addItem:'plus',delItem:'trash',newProductFromSelection:'tag',newModelForCourse:'clipboard-list',addRemise:'plus',saveBudget:'wallet',dupCourse:'file',courseToModel:'clipboard-list',validateCourse:'check',stockToCourse:'shopping-bag',stockAdd:'plus',stockMove:'refresh',stockDel:'trash',delRemise:'trash',exportJSON:'download',exportCSV:'download',saveBrand:'check',clearBrand:'refresh',savePin:'lock',disablePin:'unlock',testBiometric:'lock',menuToggle:'menu',menuClose:'close',activate:'lock',trial:'history',status:'refresh',read:'cloud',push:'upload',restore:'download',quota:'chart-no-axes-combined',language:'book-open',theme:'settings'};
+ document.querySelectorAll('button[data-act],button[data-cloud],button[data-sec]').forEach(b=>{
+  if(b.dataset.v3CompactDone)return;
+  // Les boutons de navigation possèdent déjà leur icône SVG sémantique.
+  // Ne pas les remplacer par une icône générique ni afficher le nom technique "tab".
+  if(b.dataset.act==='tab')return;
+  const key=b.dataset.act||b.dataset.cloud||b.dataset.sec;
+  const icon=iconMap[key]||'file';
+  let label=(b.textContent||'').trim().replace(/^[^\p{L}\p{N}]+/u,'').trim();
+  if(!label)label=key;
+  b.dataset.v3CompactDone='1';b.setAttribute('aria-label',label);b.title=label;
+  b.innerHTML='<span class="v3-action-icon" aria-hidden="true">'+madaIcon(icon)+'</span><span class="v3-action-caption">'+label+'</span>';
+ });
+}
 function applyTheme(){const t=db.settings.theme||'auto';document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-choice').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));}
 const MG_UI={'Accueil':'Fandraisana','Budget':'Tetibola','Courses':'Fividianana','Stock':'Tahiry','Rapports':'Tatitra','Réglages':'Fikirana','Catalogue':'Katalaogy','Historique':'Tantara','Guide':'Torolalana','Bonjour':'Manao ahoana','Thèmes premium':'Lohahevitra Premium','Langue / Fiteny':'Fiteny','Choisis un thème. Il est mémorisé et appliqué immédiatement, y compris au prochain lancement.':'Safidio ny lohahevitra. Voatahiry ary ampiharina avy hatrany.','Choisis la langue de l’interface. Le choix est mémorisé.':'Safidio ny fitenin’ny fampiharana. Voatahiry ny safidy.','Automatique':'Auto','Clair':'Mazava','Sombre':'Maizina','Forêt':'Ala','Rose':'Mavokely','Personnaliser l’application':'Hanamboatra ny fampiharana','Nom affiché':'Anarana aseho','Photo / logo de l’accueil':'Sary / logo','Enregistrer':'Tehirizo','Réinitialiser la photo':'Avereno ny sary','Verrouillage et sécurité':'Hidy sy fiarovana','Activer le verrouillage PIN':'Hampandeha PIN','Nouveau PIN (4 à 8 chiffres)':'PIN vaovao (4–8 isa)','Confirmer le PIN':'Hamafiso ny PIN','Désactiver':'Atsaharo','Tester la biométrie':'Andramo ny biometrika','Pour commencer':'Hanombohana','Vos données sont conservées localement. Effectuez régulièrement une sauvegarde.':'Voatahiry eto amin’ny fitaovana ny angona. Manaova backup matetika.','Produits':'Vokatra','Ajouter':'Ampio','Supprimer':'Fafao','Quantité':'Habetsahana','Unité':'Venty','PU estimé':'Vidiny tombanana','PU payé':'Vidiny naloa','Acheté':'Vita novidina','Non acheté':'Tsy mbola novidina','Budget mensuel':'Tetibola isam-bolana','Budget restant':'Tetibola sisa','Dépenses':'Fandaniana','Dépensé ce mois':'Nolaniana tamin’ity volana ity','Dépensé aujourd’hui':'Nolaniana androany','Stock faible':'Tahiry ambany','Stock épuisé':'Lany tahiry','Entrées':'Fidirana','Sorties':'Fivoahana','Guide utilisateur':'Torolalana','Sauvegarde':'Backup','Restauration':'Famerenana','Licence':'Lisansa','Version':'Kinova','À propos':'Momba','Support':'Fanohanana','Nouvelle course':'Fividianana vaovao','Créer':'Hamorona','Date':'Daty','Catégorie':'Sokajy','Total estimé':'Fitambarany tombanana','Total payé':'Fitambarany naloa','Écart':'Elanelana','Magasin':'Fivarotana','Notes':'Fanamarihana','Nom du produit':'Anaran’ny vokatra','Stock minimum':'Tahiry farany ambany','Valeur du stock':'Sandan’ny tahiry','Mouvement':'Hetsika','Entrée':'Fidirana','Sortie':'Fivoahana','Consommation':'Fampiasana','Inventaire':'Fanisana tahiry','Exporter':'Avoahy','Importer':'Ampidiro','Confirmer':'Hamafiso','Annuler':'Aoka ihany','Rechercher':'Karohy','Aucun résultat':'Tsy misy valiny','Aucun produit':'Tsy misy vokatra','Courses du jour':'Fividianana androany','Courses du mois':'Fividianana amin’ity volana ity','Créer une course':'Hamorona lisitry ny fividianana','Nouvelle course':'Fividianana vaovao','Modèles de courses':'Modely fividianana','Ajouter un produit':'Hanampy vokatra','Produit — rechercher dans le catalogue':'Vokatra — karohy ao amin’ny katalaogy','Rechercher ou saisir un produit':'Karohy na soraty ny vokatra','Total estimé':'Fitambarany tombanana','Total réel':'Fitambarany tena izy','Total payé':'Fitambarany naloa','Reste':'Sisa','Détail':'Antsipiriany','Détails':'Antsipiriany','Comparaison':'Fampitahana','Évolution':'Fiovana','Par catégorie':'Araka ny sokajy','Par produit':'Araka ny vokatra','Par magasin':'Araka ny fivarotana','Mois':'Volana','Année':'Taona','Aujourd’hui':'Androany','Cette semaine':'Amin’ity herinandro ity','Ce mois':'Amin’ity volana ity','Stock actuel':'Tahiry misy','Stock minimum':'Tahiry farany ambany','Stock maximum':'Tahiry ambony indrindra','Alerte':'Fampitandremana','Avertissement':'Fampitandremana','Historique des achats':'Tantaran’ny fividianana','Historique des mouvements':'Tantaran’ny hetsika','Ajouter une entrée':'Hanampy fidirana','Ajouter une sortie':'Hanampy fivoahana','Ajustement':'Fanitsiana','Pertes':'Fatiantoka','Date d’expiration':'Daty lany','Magasin':'Fivarotana','Favoris':'Tiana','Rechercher un produit':'Karohy vokatra','Enregistrer les modifications':'Tehirizo ny fanovana','Fermer':'Akato','Retour':'Miverina','Valider':'Hamarino','Essai gratuit':'Fitsapana maimaim-poana','Premium':'Premium','Actif':'Miasa','Expiré':'Lany daty','Statut':'Toetra','Sauvegarder':'Tehirizo','Restaurer':'Avereno','Guide pratique':'Torolalana azo ampiharina'};
-function applyLanguage(){const lang=db.settings.language||'fr';document.documentElement.lang=lang==='mg'?'mg':'fr';document.querySelectorAll('.lang-choice').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));if(lang!=='mg')return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const raw=node.nodeValue.trim();if(raw&&MG_UI[raw])node.nodeValue=node.nodeValue.replace(raw,MG_UI[raw]);}document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&MG_UI[v])el.setAttribute(a,MG_UI[v])}));}
+Object.assign(MG_UI,{
+ 'Courses récentes':'Fividianana vao haingana','Aucune course.':'Tsy mbola misy fividianana.',
+ 'Aucune course aujourd’hui.':'Tsy misy fividianana androany.','Créer une course':'Hamorona fividianana',
+ 'Dépenses du mois':'Fandaniana amin’ity volana ity','Budget dépassé':'Nihoatra ny tetibola',
+ 'Rechercher':'Karohy','Filtrer':'Sivana','Modifier':'Ovay','Prix unitaire':'Vidiny isanisany',
+ 'Prix estimé':'Vidiny tombanana','Prix payé':'Vidiny naloa','Quantité achetée':'Habetsahana novidina',
+ 'Mouvement de stock':'Hetsiky ny tahiry','Ajouter un mouvement':'Hanampy hetsika',
+ 'Aucune donnée':'Tsy misy angona','Dernière mise à jour':'Fanavaozana farany',
+ 'Actualiser':'Havaozy','Chargement…':'Eo am-pamenoana…','Paramètres':'Fikirana',
+ 'Langue':'Fiteny','Thème':'Endrika','Sauvegarde locale':'Tahiry eo an-toerana',
+ 'Sauvegarder maintenant':'Tehirizo izao','Restaurer une sauvegarde':'Avereno ny tahiry',
+ 'Exporter les données':'Avoahy ny angona','Importer les données':'Ampidiro ny angona',
+ 'Données':'Angona','Total dépensé':'Fitambaran’ny vola lany','Reste du budget':'Tetibola sisa',
+ 'Produits achetés':'Vokatra novidina','Produits à acheter':'Vokatra hovidiana',
+ 'Catégorie la plus coûteuse':'Sokajy nandany vola betsaka indrindra',
+ 'Achat du matin':'Fividianana maraina','Achat du déjeuner':'Fividianana atoandro',
+ 'Achat du soir':'Fividianana hariva'
+});
+function madaTranslateValue(value){
+ const keys=Object.keys(MG_UI).sort((a,b)=>b.length-a.length);
+ let out=value;
+ for(const key of keys){if(key)out=out.split(key).join(MG_UI[key]);}
+ return out;
+}
+function madaApplyLanguageNode(node,lang){
+ if(!node)return;
+ if(node.nodeType===3){
+  const parent=node.parentElement;
+  if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(parent.tagName))return;
+  const current=node.nodeValue;
+  if(!Object.prototype.hasOwnProperty.call(node,'__madaSourceText')||current!==node.__madaLastApplied)node.__madaSourceText=current;
+  const source=node.__madaSourceText;
+  const next=lang==='mg'?madaTranslateValue(source):source;
+  if(current!==next)node.nodeValue=next;
+  node.__madaLastApplied=next;
+  return;
+ }
+ if(node.nodeType!==1||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(node.tagName))return;
+ const attrs=['placeholder','aria-label','title'];
+ node.__madaSourceAttrs=node.__madaSourceAttrs||{};
+ node.__madaLastAttrs=node.__madaLastAttrs||{};
+ attrs.forEach(attr=>{
+  if(!node.hasAttribute(attr))return;
+  const current=node.getAttribute(attr);
+  if(!Object.prototype.hasOwnProperty.call(node.__madaSourceAttrs,attr)||current!==node.__madaLastAttrs[attr])node.__madaSourceAttrs[attr]=current;
+  const source=node.__madaSourceAttrs[attr];
+  const next=lang==='mg'?madaTranslateValue(source):source;
+  if(current!==next)node.setAttribute(attr,next);
+  node.__madaLastAttrs[attr]=next;
+ });
+ Array.from(node.childNodes).forEach(child=>madaApplyLanguageNode(child,lang));
+}
+function applyLanguage(){
+ const lang=db.settings.language||'fr';
+ document.documentElement.lang=lang==='mg'?'mg':'fr';
+ document.querySelectorAll('.lang-choice').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+ madaApplyLanguageNode(document.body,lang);
+ if(!window.__madaLanguageObserver&&window.MutationObserver){
+  window.__madaLanguageObserver=new MutationObserver(records=>{
+   const currentLang=db.settings.language||'fr';
+   records.forEach(record=>{
+    if(record.type==='childList')record.addedNodes.forEach(node=>madaApplyLanguageNode(node,currentLang));
+    else if(record.type==='characterData')madaApplyLanguageNode(record.target,currentLang);
+   });
+  });
+  window.__madaLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+}
 function applyBranding(){const title=document.getElementById('brandTitle'),mark=document.getElementById('brandMark');if(title)title.textContent=db.settings.appName||'MADA COURSES';if(mark){const photo=db.settings.brandPhoto;if(photo){mark.innerHTML='<img alt="Logo" src="'+photo+'">';mark.classList.add('has-photo')}else{mark.textContent='🛒';mark.classList.remove('has-photo')}}}
 async function pinDigest(pin,salt){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']),bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:210000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')}
 function showPinLock(){if(!db.settings.pinEnabled||!db.settings.pinHash)return;const el=document.getElementById('pinLock');if(el){el.hidden=false;const bio=document.getElementById('unlockBioBtn');if(bio)bio.hidden=!db.settings.biometricEnabled}}
@@ -787,8 +1009,8 @@ function madaCloudRenderSecureLabel(){const label=document.getElementById('madaC
 
 /* ---------- démarrage ---------- */
 const PRIMARY=TABS.filter(x=>['accueil','courses','budget'].includes(x[0]));
-$('#nav').innerHTML=PRIMARY.map(([k,ic,l])=>`<button data-act="tab" data-v="${k}"><span>${ic}</span>${l}</button>`).join('');
-$('#sideLinks').innerHTML=TABS.concat([['reglages','⚙','Réglages']]).map(([k,ic,l])=>`<button class="side-link" data-act="tab" data-v="${k}"><span class="side-icon">${ic}</span><span>${l}</span></button>`).join('');
+$('#nav').innerHTML=PRIMARY.map(([k,ic,l])=>`<button data-act="tab" data-v="${k}"><span class="nav-icon">${madaIcon(ic)}</span><span>${l}</span></button>`).join('');
+$('#sideLinks').innerHTML=TABS.concat([['reglages','settings','Réglages']]).map(([k,ic,l])=>`<button class="side-link" data-act="tab" data-v="${k}"><span class="side-icon">${madaIcon(ic)}</span><span>${l}</span></button>`).join('');
 $('#units').innerHTML=UNITS.map(u=>`<option value="${u}">`).join('');
 save();
 render();
@@ -797,6 +1019,7 @@ applyLanguage();
 document.getElementById('unlockPinBtn').addEventListener('click',verifyPin);
 document.getElementById('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')verifyPin()});
 showPinLock();
+Promise.resolve().then(()=>madaUpdateAccessCache());
 </script>
 </body>
 </html>
