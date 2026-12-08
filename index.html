@@ -598,8 +598,8 @@ function rateOf(s){const h=(s.hist||[]).slice().sort((a,b)=>a[0].localeCompare(b
 async function madaBusinessAccess(){try{const r=await madaCloudRecord(),now=Date.now(),verified=Date.parse(r?.lastStatusAt||'');if(!r)return{ok:false,reason:'Essai non démarré. Connecte-toi pour activer l’essai gratuit de 72 h.'};if(!r.licenseToken)return{ok:false,reason:'Aucun essai ou licence active. Connexion requise.'};if(r.expiresAt&&now>=Date.parse(r.expiresAt))return{ok:false,reason:'Essai 72 h expiré. Les fonctions métier sont verrouillées. Sauvegarde/export uniquement.'};if(r.lastStatusActive===false)return{ok:false,reason:'Licence inactive ou expirée. Sauvegarde/export uniquement.'};if(!verified||now-verified>48*60*60*1000)return{ok:false,reason:'Vérification en ligne requise : délai hors ligne de 48 h dépassé.'};return{ok:true}}catch{return{ok:false,reason:'Statut licence non vérifiable. Connexion requise; sauvegarde/export uniquement.'}}}
 async function madaBusinessGuard(){const a=await madaBusinessAccess();if(a.ok)return true;toast(a.reason);return false}
 
-function act(a,d){
-  if(!['exportJSON','exportCSV','dismissBackup','tab','quickCancel'].includes(a)&&!madaBusinessGuard())return;
+async function act(a,d){
+  if(!['exportJSON','exportCSV','dismissBackup','tab','quickCancel'].includes(a)&&!(await madaBusinessGuard()))return;
   switch(a){
     case 'tab': ui.tab=d.v; ui.courseId=null; ui.modelId=null; document.body.classList.remove('menu-open'); break;
     case 'menuToggle': document.body.classList.toggle('menu-open'); break;
@@ -672,8 +672,8 @@ bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.
   }
 }
 function syncItemStock(i,forceRemove=false){if(!i||i._stockSyncDemo)return;const applied=Number(i.stockAppliedQty)||0;const wanted=forceRemove?0:(i.bought?Number(i.qty)||0:0);const delta=wanted-applied;if(Math.abs(delta)<1e-9)return;const key=n=>String(n||'').trim().toLocaleLowerCase('fr');const st=db.stocks.find(x=>key(x.name)===key(i.name)&&key(x.unit)===key(i.unit));if(!st)return;st.qty-=delta;st.exits=Math.max(0,(Number(st.exits)||0)+delta);st.last=iso();st.hist=st.hist||[];st.hist.push({date:iso(),qty:Math.abs(delta),dir:delta>0?'out':'in',source:'course',itemId:i.id});i.stockAppliedQty=wanted;}
-function setField(el){
-  if(!madaBusinessGuard())return;
+async function setField(el){
+  if(!(await madaBusinessGuard()))return;
   const d=el.dataset, v=el.type==='checkbox'?el.checked:el.value;
   if(d.set==='item'){
     const o=owner(d.kind,d.owner), i=o&&o.items.find(x=>x.id===d.iid);
@@ -716,15 +716,15 @@ function render(){
 }
 
 /* ---------- événements ---------- */
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const sec=e.target.closest('[data-sec]');if(sec){(async()=>{try{const action=sec.dataset.sec;if(action==='saveBrand'){const name=document.getElementById('appNameInput').value.trim();if(!name)throw Error('Nom obligatoire.');db.settings.appName=name.slice(0,32);const file=document.getElementById('brandPhotoInput').files[0];if(file)await new Promise((resolve,reject)=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024)return reject(Error('Image invalide : 2 Mo maximum.'));const r=new FileReader();r.onerror=()=>reject(Error('Lecture impossible'));r.onload=()=>{db.settings.brandPhoto=String(r.result);resolve()};r.readAsDataURL(file)});save();applyBranding();toast('Personnalisation enregistrée.')}else if(action==='language'){const lang=sec.dataset.lang;if(!['fr','mg'].includes(lang))throw Error('Langue invalide.');db.settings.language=lang;save();render();toast(lang==='mg'?'Fiteny Malagasy voafidy.':'Langue française sélectionnée.')}else if(action==='theme'){const t=sec.dataset.theme;if(!['auto','light','dark','forest','royal','rose'].includes(t))throw Error('Thème invalide.');db.settings.theme=t;save();applyTheme();toast('Thème appliqué : '+t)}else if(action==='clearBrand'){db.settings.brandPhoto='';save();applyBranding();toast('Photo réinitialisée.')}else if(action==='savePin'){const a=document.getElementById('pinNew').value,b=document.getElementById('pinConfirm').value;if(!/^\d{4,8}$/.test(a)||a!==b)throw Error('PIN invalide ou confirmation différente.');db.settings.pinSalt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();db.settings.pinHash=await pinDigest(a,db.settings.pinSalt);db.settings.pinEnabled=true;save();toast('PIN activé.')}else if(action==='disablePin'){db.settings.pinEnabled=false;db.settings.biometricEnabled=false;save();toast('Verrouillage désactivé.')}else if(action==='testBiometric'){if(!db.settings.pinHash)throw Error('Configure d’abord un PIN.');if(window.AndroidBridge?.authenticateBiometric)AndroidBridge.authenticateBiometric();else toast('Biométrie disponible uniquement dans l’application Android.')} }catch(err){toast(err.message||'Erreur de sécurité.')}})();return;}
   const el=e.target.closest('[data-act]');
   if(!el)return;
-  act(el.dataset.act,el.dataset);
-  save();render();
+  try{await act(el.dataset.act,el.dataset);save();render();}
+  catch(error){console.error('Mada Courses action error',error);toast(error?.message||'Action impossible.');}
 });
-document.addEventListener('change',e=>{
-  if(e.target.dataset&&e.target.dataset.set)setField(e.target);
+document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.set)await setField(e.target);
   if(e.target.id==='pinEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Crée d’abord un PIN.')}else{db.settings.pinEnabled=e.target.checked;save()}}
   if(e.target.id==='biometricEnabled'){if(e.target.checked&&!db.settings.pinHash){e.target.checked=false;toast('Configure d’abord un PIN avant la biométrie.')}else{db.settings.biometricEnabled=e.target.checked;save()}}
   if(e.target.id==='brandPhotoInput'&&e.target.files[0])applyBrandPhoto(e.target.files[0]);
