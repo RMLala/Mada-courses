@@ -659,6 +659,7 @@ bought.forEach(i=>{let s=db.stocks.find(x=>x.name.trim().toLowerCase()===i.name.
     case 'delShop': if(sure('ds'+d.id)){db.shops=db.shops.filter(x=>x.id!==d.id)}break;
     case 'toggleTheme': document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';break;
     case 'addProd': {const n=$('#pr_n').value.trim();if(!n){toast('Nom du produit requis');break}if((db.products||[]).some(p=>p.name.trim().toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr'))){toast('Ce produit existe déjà. Modifie sa fiche dans la liste.');break}db.products=[...(db.products||[]),{id:uid(),name:n,cat:$('#pr_c').value,unit:$('#pr_u').value.trim()||'pièce',ref:num($('#pr_p').value)}];toast('Produit créé');break;}
+    case 'delProd': {const product=(db.products||[]).find(p=>p.id===d.id);if(!product)break;if(sure('dp'+d.id)){db.products=(db.products||[]).filter(p=>p.id!==d.id);toast('Produit retiré du catalogue. Les historiques et stocks existants sont conservés.')}break;}
     case 'resetAll': if(sure('reset')){db=seed();ui.courseId=null;ui.modelId=null;ui.updFor=null;toast('Toutes les données ont été effacées')}break;
     case 'loadDemo': if(sure('demo')){db=demo();ui.courseId=null;ui.modelId=null;ui.updFor=null;toast('Données de démo chargées')}break;
     case 'pickUpd': ui.updFor=d.id;break;
