@@ -813,10 +813,10 @@ document.addEventListener('change',e=>{
       restored.cats=Array.isArray(imported.cats)?imported.cats:CATS.slice();
       restored.products=Array.isArray(imported.products)?imported.products:[];
       restored.v=3;
-      const before=localStorage.getItem(KEY),previousDb=db,previousLoadError=storageLoadError;
+      const before=localStorage.getItem(KEY),previousDb=db,previousLoadError=storageLoadError,previousRawData=storageRawData;
       if(before!==null)createSafetyBackup(before,'before-restore');
       try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;storageLoadError=null;storageRawData=null;localStorage.setItem(LS,'0');if(!save())throw new Error('Écriture de la sauvegarde restaurée impossible');}
-      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);db=previousDb;storageLoadError=previousLoadError;throw new Error('Restauration interrompue : données précédentes conservées');}
+      catch(storageError){if(before===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,before);db=previousDb;storageLoadError=previousLoadError;storageRawData=previousRawData;throw new Error('Restauration interrompue : données précédentes conservées');}
       ui.courseId=null;ui.modelId=null;ui.updFor=null;ui.tab='accueil';render();toast('Restauration terminée : données importées et enregistrées');
     }catch(err){toast(err.message||'Fichier invalide : restauration annulée')}
     finally{e.target.value=''}
