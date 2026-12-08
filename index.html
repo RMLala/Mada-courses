@@ -758,7 +758,7 @@ function quickCreateModal(){
 function madaLockBanner(){
  if(!madaAccessCache)return '<div class="card muted" role="status">Vérification du statut de licence…</div>';
  if(madaAccessCache.ok)return '';
- return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(madaAccessCache.reason||'Statut de licence non confirmé.')+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button>';
+ return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(madaAccessCache.reason||'Statut de licence non confirmé.')+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>';
 }
 async function madaUpdateAccessCache(){
  const state=await madaBusinessAccess();
