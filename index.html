@@ -268,6 +268,14 @@ input,select,textarea{background:var(--bg)!important;color:var(--text)!important
 
 /* Mada Courses 1.6.8 — iconographie vectorielle premium et état quota */
 .ui-icon{display:block;flex:0 0 auto;width:19px;height:19px}.side-link .side-icon{width:24px;height:24px;display:grid;place-items:center}.side-link .side-icon .ui-icon{width:20px;height:20px}.side-link{gap:13px;min-height:48px;font-weight:560}.side-link.active .ui-icon{stroke-width:2.1}.nav-icon{display:flex;align-items:center;justify-content:center;margin-bottom:3px}.nav-icon .ui-icon{width:21px;height:21px}nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600}.v3-action-icon{display:inline-flex;align-items:center;justify-content:center}.v3-action-icon .ui-icon{width:16px;height:16px}.quota-track{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:8px}.quota-track i{display:block;height:100%;background:var(--accent);border-radius:99px}.quota-updated{grid-column:1/-1;color:var(--muted);font-size:11px;margin:2px 0}.quota-state{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}.quota-error{border-color:var(--danger);color:var(--danger)}button[aria-busy=true]{opacity:.7;cursor:progress}
+
+/* R6 : palette sombre noir/charbon neutre, sans dominante rose ou verte */
+:root[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#080a0d!important;--card:#14171b!important;--text:#f2f4f6!important;--muted:#a2aab4!important;
+ --accent:#c5cbd3!important;--soft:#242a31!important;--danger:#ff727e!important;--line:#30363e!important;--warn:#e8b969!important;
+}
+:root[data-theme="dark"] .theme-swatch{border-color:#4b535d!important}
 </style>
 </head>
 <body>
