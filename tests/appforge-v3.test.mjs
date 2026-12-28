@@ -17,9 +17,9 @@ test('inline JavaScript remains syntactically valid', () => {
 });
 
 test('release metadata and trial duration match AppForge V3', () => {
-  assert.match(html, /1\.6\.9/);
-  assert.match(gradle, /versionCode 15/);
-  assert.match(gradle, /versionName '1\.6\.9'/);
+  assert.match(html, /1.6.10/);
+  assert.match(gradle, /versionCode 16/);
+  assert.match(gradle, /versionName '1.6.10'/);
   assert.match(sw, /mada-courses-v4/);
   assert.doesNotMatch(html, /72\s*h|72 heures|72 h/i);
   assert.match(html, /madaCloudRequest\('\/v1\/trial'/);
@@ -34,6 +34,28 @@ test('business guard binds proof to product and installation and enforces server
   assert.match(html, /48\*60\*60\*1000/);
   assert.match(html, /verified>now\+5\*60\*1000/);
   assert.match(html, /'exportJSON','exportCSV','exportRaw'/);
+});
+
+
+test('first launch requires a licence choice before entering the application', () => {
+  assert.match(html, /id="licenseStartGate"[^>]*role="dialog"/);
+  assert.match(html, /data-startup="trial"/);
+  assert.match(html, /data-startup="activate"/);
+  assert.match(html, /Démarrer mon essai gratuit de 7 jours/);
+  assert.match(html, /async function madaInitializeStartupGate\(\)/);
+  assert.match(html, /if\(!record\|\|!record\.licenseToken\)/);
+  assert.match(html, /gate\.hidden=false/);
+  assert.doesNotMatch(html, /data-startup="later"|data-startup="skip"/);
+});
+
+test('expired or unverified entitlement exposes read-only mode and preserves exports', () => {
+  assert.match(html, /MODE CONSULTATION UNIQUEMENT/);
+  assert.match(html, /consulter les données existantes/);
+  assert.match(html, /exporter les rapports/);
+  assert.match(html, /if\(!\['exportJSON','exportCSV','exportRaw','dismissBackup','tab','quickCancel'\]\.includes\(a\)/);
+  assert.match(html, /async function setField\(el\)\{\s*if\(!\(await madaBusinessGuard\(\)\)\)return;/);
+  assert.match(html, /case 'exportJSON': exportJSON\(\);break/);
+  assert.match(html, /case 'exportCSV': exportCSV\(\);break/);
 });
 
 test('cloud merge keeps local conflicts and appends cloud-only records recursively', () => {

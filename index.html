@@ -276,6 +276,24 @@ input,select,textarea{background:var(--bg)!important;color:var(--text)!important
  --accent:#c5cbd3!important;--soft:#242a31!important;--danger:#ff727e!important;--line:#30363e!important;--warn:#e8b969!important;
 }
 :root[data-theme="dark"] .theme-swatch{border-color:#4b535d!important}
+
+/* AppForge V3 mandatory first-run licence gate and expired read-only state */
+.license-gate{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,18,.82);backdrop-filter:blur(8px)}
+.license-gate[hidden]{display:none!important}
+.license-gate-card{width:min(100%,470px);max-height:calc(100dvh - 36px);overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.license-gate-brand{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--accent);margin-bottom:14px}
+.license-gate-card h2{font-size:23px;line-height:1.2;margin:0 0 12px}
+.license-gate-card p{line-height:1.55;color:var(--muted)}
+.license-gate-choice{display:grid;gap:12px;margin:22px 0}
+.license-gate-choice button{width:100%;min-height:46px}
+.license-gate-choice input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.license-gate-choice label{font-weight:650;margin-bottom:-7px}
+.license-gate-separator{text-align:center;color:var(--muted);font-size:12px}
+.license-gate-message{min-height:38px;padding:10px;border-radius:10px;background:var(--soft);font-size:13px}
+.license-gate-message.error{color:var(--danger)}
+.license-gate-card small{display:block;color:var(--muted);line-height:1.45}
+body.license-gate-open{overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -284,6 +302,7 @@ input,select,textarea{background:var(--bg)!important;color:var(--text)!important
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="pinLock" class="pin-lock" hidden><div class="pin-box"><h2>Application verrouillée</h2><p class="muted">Saisis ton PIN pour continuer.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Code PIN"><button class="pri" id="unlockPinBtn">Déverrouiller</button><button id="unlockBioBtn" hidden onclick="window.AndroidBridge&&window.AndroidBridge.authenticateBiometric&&window.AndroidBridge.authenticateBiometric()">Utiliser la biométrie</button><p id="pinError" class="warn"></p></div></div>
+<div id="licenseStartGate" class="license-gate" hidden role="dialog" aria-modal="true" aria-labelledby="licenseStartTitle"><div class="license-gate-card"><div class="license-gate-brand">APPFORGE STUDIO</div><h2 id="licenseStartTitle">Bienvenue dans Mada Courses Pro</h2><p>Pour commencer, active un essai gratuit de 7 jours ou saisis ton code de licence AppForge. Une connexion Internet est nécessaire pour la première activation.</p><div class="license-gate-choice"><button class="pri" data-startup="trial">Démarrer mon essai gratuit de 7 jours</button><div class="license-gate-separator">ou</div><label for="madaStartLicenseCode">J’ai déjà un code de licence</label><input id="madaStartLicenseCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="Saisir le code de licence"><button data-startup="activate">Activer ma licence</button></div><p id="licenseStartMessage" class="license-gate-message" role="status" aria-live="polite">Tes données restent sur cet appareil tant que tu n’actives pas la synchronisation Cloud.</p><small>Après expiration, tes données restent consultables et exportables. Aucune donnée n’est supprimée automatiquement.</small></div></div>
 <div id="toast" class="toast"></div>
 <datalist id="units"></datalist>
 <script>
@@ -775,7 +794,7 @@ function quickCreateModal(){
 function madaLockBanner(){
  if(!madaAccessCache)return '<div class="card muted" role="status">Vérification du statut de licence…</div>';
  if(madaAccessCache.ok)return '';
- return '<div class="card warn" role="alert"><b>Fonctionnalités verrouillées</b><p>'+esc(madaAccessCache.reason||'Statut de licence non confirmé.')+'</p><p>Les fonctions de sauvegarde et export restent accessibles dans Réglages.</p><button class="pri" data-act="tab" data-v="reglages">Ouvrir Réglages / Licence</button></div>';
+ return '<div class="card warn" role="alert"><b>MODE CONSULTATION UNIQUEMENT</b><p>'+esc(madaAccessCache.reason||'Licence ou essai non confirmé.')+'</p><p>Tu peux consulter les données existantes, exporter les rapports et sauvegarder ou récupérer tes données. La création, la modification et la suppression sont désactivées.</p><button class="pri" data-act="tab" data-v="reglages">Activer / renouveler une licence</button><button data-act="exportJSON">Exporter mes données (JSON)</button></div>';
 }
 async function madaUpdateAccessCache(refreshUI=true){
  const state=await madaBusinessAccess();
@@ -884,8 +903,52 @@ async function madaSecureStorageSelfTest(){if(!madaSecure||typeof madaSecure.get
 async function madaInstallationId(){let id=await madaStore.get(MADA_CLOUD_INSTALL_KEY);if(!id){id=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');await madaStore.set(MADA_CLOUD_INSTALL_KEY,id)}return id}
 async function madaCloudRecord(){const raw=await madaStore.get(MADA_CLOUD_RECORD_KEY);if(!raw)return null;try{return JSON.parse(raw)}catch{throw Error('Les informations de licence Cloud locales sont illisibles. Les données métier restent intactes.')}}
 async function madaSaveCloudRecord(record){await madaStore.set(MADA_CLOUD_RECORD_KEY,JSON.stringify(record))}
-async function madaActivateLicense(){const field=document.getElementById('madaLicenseCode'),code=String(field?.value||'').trim().toUpperCase();if(code.length<12||code.length>80)throw Error('Saisis un code de licence valide (12 à 80 caractères).');await madaSecureStorageSelfTest();madaCloudMessage('Vérification et activation de la licence…');const installationId=await madaInstallationId();const {data}=await madaCloudRequest('/v1/activate',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,code,installationId})});if(!data.token||!data.cloudAccess?.token)throw Error('Réponse Worker incomplète : jeton licence ou Cloud manquant.');await madaSaveCloudRecord({version:1,productId:MADA_CLOUD_PRODUCT,installationId,licenseToken:data.token,cloudToken:data.cloudAccess.token,cloudExpiresAt:data.cloudAccess.expiresAt||null,activatedAt:new Date().toISOString(),expiresAt:data.expiresAt||null,kind:'license'});if(field)field.value='';madaCloudMessage('Licence activée. Vérification du statut et Cloud…');await madaRefreshLicenseStatus();await madaCloudQuota();return data}
+async function madaActivateLicense(){const field=document.getElementById('madaStartLicenseCode')||document.getElementById('madaLicenseCode'),code=String(field?.value||'').trim().toUpperCase();if(code.length<12||code.length>80)throw Error('Saisis un code de licence valide (12 à 80 caractères).');await madaSecureStorageSelfTest();madaCloudMessage('Vérification et activation de la licence…');const installationId=await madaInstallationId();const {data}=await madaCloudRequest('/v1/activate',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,code,installationId})});if(!data.token||!data.cloudAccess?.token)throw Error('Réponse Worker incomplète : jeton licence ou Cloud manquant.');await madaSaveCloudRecord({version:1,productId:MADA_CLOUD_PRODUCT,installationId,licenseToken:data.token,cloudToken:data.cloudAccess.token,cloudExpiresAt:data.cloudAccess.expiresAt||null,activatedAt:new Date().toISOString(),expiresAt:data.expiresAt||null,kind:'license'});if(field)field.value='';madaCloudMessage('Licence activée. Vérification du statut et Cloud…');await madaRefreshLicenseStatus();await madaCloudQuota();return data}
 async function madaStartTrial(){const existing=await madaCloudRecord();if(existing&&existing.kind==='trial'&&existing.licenseToken){await madaRefreshLicenseStatus();madaCloudMessage('Essai déjà enregistré : reprise du même essai, aucun nouvel essai demandé. Si expiré, une licence sera nécessaire.',true);return existing}if(existing&&existing.kind==='license'&&existing.licenseToken){await madaRefreshLicenseStatus();madaCloudMessage('Licence déjà enregistrée sur cet appareil. Aucun essai n’est demandé.',true);return existing}await madaSecureStorageSelfTest();madaCloudMessage('Demande de l’essai gratuit de 7 jours au Worker…');const installationId=await madaInstallationId();const {data}=await madaCloudRequest('/v1/trial',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,installationId})});if(!data.token||!data.cloudAccess?.token)throw Error('Réponse Worker incomplète : jeton d’essai ou Cloud manquant.');await madaSaveCloudRecord({version:1,productId:MADA_CLOUD_PRODUCT,installationId,licenseToken:data.token,cloudToken:data.cloudAccess.token,cloudExpiresAt:data.cloudAccess.expiresAt||null,startedAt:data.startedAt,expiresAt:data.expiresAt,kind:'trial'});madaCloudMessage('Essai enregistré. Vérification du statut Cloud…');await madaRefreshLicenseStatus();await madaCloudQuota();return data}
+
+async function madaInitializeStartupGate(){
+ const gate=document.getElementById('licenseStartGate');
+ if(!gate)return;
+ try{
+  const record=await madaCloudRecord();
+  if(!record||!record.licenseToken){
+   gate.hidden=false;
+   document.body.classList.add('license-gate-open');
+   const field=document.getElementById('madaStartLicenseCode');
+   if(field)field.focus({preventScroll:true});
+  }
+ }catch(error){
+  gate.hidden=false;
+  document.body.classList.add('license-gate-open');
+  const msg=document.getElementById('licenseStartMessage');
+  if(msg){msg.textContent='Les informations de licence ne peuvent pas être lues. Vérifie la connexion ou restaure la licence avant de continuer.';msg.classList.add('error');}
+ }
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-startup]');
+ if(!button)return;
+ const action=button.dataset.startup,gate=document.getElementById('licenseStartGate'),msg=document.getElementById('licenseStartMessage');
+ if(!gate)return;
+ document.querySelectorAll('[data-startup]').forEach(b=>b.disabled=true);
+ if(msg){msg.textContent=action==='trial'?'Activation de l’essai de 7 jours auprès du serveur…':'Vérification du code de licence auprès du serveur…';msg.classList.remove('error');}
+ Promise.resolve().then(async()=>{
+  let operationError=null;
+  try{if(action==='trial')await madaStartTrial();else if(action==='activate')await madaActivateLicense();}
+  catch(error){operationError=error;}
+  const state=await madaBusinessAccess();
+  madaAccessCache=state;
+  if(state.ok){
+   gate.hidden=true;document.body.classList.remove('license-gate-open');
+   if(msg)msg.textContent='Accès activé. Bienvenue dans Mada Courses Pro.';
+   await madaUpdateAccessCache(false);render();
+  }else{
+   const reason=operationError?.message||state.reason||'Activation non confirmée par le serveur.';
+   if(msg){msg.textContent=reason;msg.classList.add('error');}
+  }
+ }).catch(error=>{if(msg){msg.textContent=error.message||'Activation impossible. Réessaie.';msg.classList.add('error');}})
+ .finally(()=>document.querySelectorAll('[data-startup]').forEach(b=>b.disabled=false));
+});
+
 async function madaCloudToken(force=false){const record=await madaCloudRecord();if(!record?.licenseToken)throw Error('Active d’abord l’essai gratuit de 7 jours ou une licence AppForge.');const installationId=await madaInstallationId();const {data:status}=await madaCloudRequest('/v1/status',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,token:record.licenseToken,installationId})});if(!status.active)throw Error(status.error||'Licence ou essai inactif.');if(!force&&record.cloudToken&&Date.parse(record.cloudExpiresAt||'')>Date.now()+60000)return record.cloudToken;const {data}=await madaCloudRequest('/v1/cloud/token',{method:'POST',body:JSON.stringify({productId:MADA_CLOUD_PRODUCT,installationId,licenseToken:record.licenseToken})});if(!data.token)throw Error('Renouvellement du jeton Cloud refusé.');record.cloudToken=data.token;record.cloudExpiresAt=data.expiresAt||null;await madaSaveCloudRecord(record);return data.token}
 function madaMergeCloudData(local,remote){
  const clone=value=>JSON.parse(JSON.stringify(value));
@@ -1105,6 +1168,7 @@ applyLanguage();
 document.getElementById('unlockPinBtn').addEventListener('click',verifyPin);
 document.getElementById('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')verifyPin()});
 showPinLock();
+Promise.resolve().then(()=>madaInitializeStartupGate());
 Promise.resolve().then(()=>madaUpdateAccessCache());
 </script>
 </body>
