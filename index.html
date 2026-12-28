@@ -942,7 +942,7 @@ async function madaPushCloud(){
   download('mada-courses-before-cloud-merge-'+iso()+'.json','application/json',JSON.stringify(db,null,2));
   localStorage.setItem(KEY,JSON.stringify(merged.data));db=load();
   if(storageLoadError)throw Error('Fusion Cloud envoyée, mais relecture locale impossible. La sauvegarde locale préalable a été téléchargée.');
-  save();render();
+  if(!save())throw Error('Fusion Cloud envoyée, mais sauvegarde locale non confirmée. Vérifie l’espace disponible.');render();
   madaCloudMessage('Fusion D1 terminée · révision '+data.revision+' · '+merged.conflicts+' conflit(s) conservé(s) dans l’historique de fusion.');
  }else madaCloudMessage('Première sauvegarde D1 envoyée · révision '+data.revision+'.');
 }
