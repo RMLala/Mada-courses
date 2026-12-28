@@ -303,7 +303,7 @@ body.license-gate-open{overflow:hidden}
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="pinLock" class="pin-lock" hidden><div class="pin-box"><h2>Application verrouillée</h2><p class="muted">Saisis ton PIN pour continuer.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Code PIN"><button class="pri" id="unlockPinBtn">Déverrouiller</button><button id="unlockBioBtn" hidden onclick="window.AndroidBridge&&window.AndroidBridge.authenticateBiometric&&window.AndroidBridge.authenticateBiometric()">Utiliser la biométrie</button><p id="pinError" class="warn"></p></div></div>
-<div id="licenseStartGate" class="license-gate" hidden role="dialog" aria-modal="true" aria-labelledby="licenseStartTitle"><div class="license-gate-card"><div class="license-gate-brand">APPFORGE STUDIO</div><h2 id="licenseStartTitle">Bienvenue dans Mada Courses Pro</h2><p>Pour commencer, active un essai gratuit de 7 jours ou saisis ton code de licence AppForge. Une connexion Internet est nécessaire pour la première activation.</p><div class="license-gate-choice"><button class="pri" data-startup="trial">Démarrer mon essai gratuit de 7 jours</button><div class="license-gate-separator">ou</div><label for="madaStartLicenseCode">J’ai déjà un code de licence</label><input id="madaStartLicenseCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="Saisir le code de licence"><button data-startup="activate">Activer ma licence</button></div><p id="licenseStartMessage" class="license-gate-message" role="status" aria-live="polite">Tes données restent sur cet appareil tant que tu n’actives pas la synchronisation Cloud.</p><small>Après expiration, tes données restent consultables et exportables. Aucune donnée n’est supprimée automatiquement.</small></div></div>
+<div id="licenseStartGate" class="license-gate" role="dialog" aria-modal="true" aria-labelledby="licenseStartTitle"><div class="license-gate-card"><div class="license-gate-brand">APPFORGE STUDIO</div><h2 id="licenseStartTitle">Bienvenue dans Mada Courses Pro</h2><p>Pour commencer, active un essai gratuit de 7 jours ou saisis ton code de licence AppForge. Une connexion Internet est nécessaire pour la première activation.</p><div class="license-gate-choice"><button class="pri" data-startup="trial">Démarrer mon essai gratuit de 7 jours</button><div class="license-gate-separator">ou</div><label for="madaStartLicenseCode">J’ai déjà un code de licence</label><input id="madaStartLicenseCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="Saisir le code de licence"><button data-startup="activate">Activer ma licence</button></div><p id="licenseStartMessage" class="license-gate-message" role="status" aria-live="polite">Tes données restent sur cet appareil tant que tu n’actives pas la synchronisation Cloud.</p><small>Après expiration, tes données restent consultables et exportables. Aucune donnée n’est supprimée automatiquement.</small></div></div>
 <div id="toast" class="toast"></div>
 <datalist id="units"></datalist>
 <script>
@@ -917,6 +917,9 @@ async function madaInitializeStartupGate(){
    document.body.classList.add('license-gate-open');
    const field=document.getElementById('madaStartLicenseCode');
    if(field)field.focus({preventScroll:true});
+  }else{
+   gate.hidden=true;
+   document.body.classList.remove('license-gate-open');
   }
  }catch(error){
   gate.hidden=false;

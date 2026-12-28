@@ -38,13 +38,14 @@ test('business guard binds proof to product and installation and enforces server
 
 
 test('first launch requires a licence choice before entering the application', () => {
-  assert.match(html, /id="licenseStartGate"[^>]*role="dialog"/);
+  assert.match(html, /id="licenseStartGate" class="license-gate" role="dialog"/);
   assert.match(html, /data-startup="trial"/);
   assert.match(html, /data-startup="activate"/);
   assert.match(html, /Démarrer mon essai gratuit de 7 jours/);
   assert.match(html, /async function madaInitializeStartupGate\(\)/);
   assert.match(html, /if\(!record\|\|!record\.licenseToken\)/);
   assert.match(html, /gate\.hidden=false/);
+  assert.match(html, /gate\.hidden=true/);
   assert.doesNotMatch(html, /data-startup="later"|data-startup="skip"/);
 });
 
