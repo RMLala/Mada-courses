@@ -917,7 +917,7 @@ function madaMergeCloudData(local,remote){
 }
 function madaValidateCloudData(data){
  const isObj=value=>value&&typeof value==='object'&&!Array.isArray(value);
- if(!isObj(data)||!Array.isArray(data.courses)||!Array.isArray(data.models))return false;
+ if(!isObj(data)||!Number.isFinite(Number(data.v??3))||Number(data.v??3)<1||Number(data.v??3)>3||!Array.isArray(data.courses)||!Array.isArray(data.models))return false;
  for(const key of ['courses','models','stocks','shops','remises','cats','products'])if(data[key]!==undefined&&!Array.isArray(data[key]))return false;
  if(!data.courses.every(item=>isObj(item)&&Array.isArray(item.items)))return false;
  if(!data.models.every(item=>isObj(item)&&Array.isArray(item.items)))return false;
