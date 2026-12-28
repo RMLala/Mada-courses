@@ -49,6 +49,9 @@ jobs:
           console.log('OK : syntaxe valide pour ' + scripts.length + ' script(s) inline');
           NODE
 
+      - name: Tests de conformité AppForge V3
+        run: node --test tests/*.test.mjs
+
       - name: Java 17
         uses: actions/setup-java@v4
         with:
