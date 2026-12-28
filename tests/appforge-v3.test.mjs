@@ -20,7 +20,7 @@ test('release metadata and trial duration match AppForge V3', () => {
   assert.match(html, /1.6.11/);
   assert.match(gradle, /versionCode 17/);
   assert.match(gradle, /versionName '1.6.11'/);
-  assert.match(sw, /mada-courses-v5/);
+  assert.match(sw, /mada-courses-v6/);
   assert.doesNotMatch(html, /72\s*h|72 heures|72 h/i);
   assert.match(html, /madaCloudRequest\('\/v1\/trial'/);
   assert.match(html, /expiresAt:data\.expiresAt/);
