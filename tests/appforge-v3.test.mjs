@@ -69,4 +69,5 @@ test('cloud snapshot validation rejects malformed collections', () => {
   assert.equal(helpers.madaValidateCloudData({ courses: {}, models: [] }), false);
   assert.equal(helpers.madaValidateCloudData({ courses: [{ id: 'bad' }], models: [] }), false);
   assert.equal(helpers.madaValidateCloudData({ courses: [], models: [], products: {} }), false);
+  assert.equal(helpers.madaValidateCloudData({ v: 4, courses: [], models: [] }), false);
 });
