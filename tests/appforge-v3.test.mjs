@@ -17,10 +17,10 @@ test('inline JavaScript remains syntactically valid', () => {
 });
 
 test('release metadata and trial duration match AppForge V3', () => {
-  assert.match(html, /1.6.10/);
-  assert.match(gradle, /versionCode 16/);
-  assert.match(gradle, /versionName '1.6.10'/);
-  assert.match(sw, /mada-courses-v5/);
+  assert.match(html, /1.6.11/);
+  assert.match(gradle, /versionCode 17/);
+  assert.match(gradle, /versionName '1.6.11'/);
+  assert.match(sw, /mada-courses-v6/);
   assert.doesNotMatch(html, /72\s*h|72 heures|72 h/i);
   assert.match(html, /madaCloudRequest\('\/v1\/trial'/);
   assert.match(html, /expiresAt:data\.expiresAt/);
@@ -47,6 +47,19 @@ test('first launch requires a licence choice before entering the application', (
   assert.match(html, /gate\.hidden=false/);
   assert.match(html, /gate\.hidden=true/);
   assert.doesNotMatch(html, /data-startup="later"|data-startup="skip"/);
+});
+
+test('first-run activation verifies server state without requiring the Cloud panel DOM', () => {
+  const statusStart = html.indexOf('async function madaRefreshLicenseStatus()');
+  const quotaStart = html.indexOf('async function madaCloudQuota()', statusStart);
+  const quotaEnd = html.indexOf("\ndocument.addEventListener", quotaStart);
+  assert.ok(statusStart >= 0 && quotaStart > statusStart);
+  const statusFunction = html.slice(statusStart, quotaStart);
+  const quotaFunction = html.slice(quotaStart, quotaEnd);
+  assert.doesNotMatch(statusFunction, /if\(!box\)return;/);
+  assert.match(statusFunction, /madaCloudRequest\('\/v1\/status'/);
+  assert.match(quotaFunction, /if\(!box\)return \{deferred:true/);
+  assert.doesNotMatch(quotaFunction, /Zone des quotas introuvable/);
 });
 
 test('expired or unverified entitlement exposes read-only mode and preserves exports', () => {
