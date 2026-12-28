@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const gradle = fs.readFileSync(new URL('../app/build.gradle', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
 const helperStart = html.indexOf('function madaMergeCloudData(');
 const helperEnd = html.indexOf('function madaCloudSnapshot()', helperStart);
 assert.ok(helperStart >= 0 && helperEnd > helperStart, 'Cloud merge helpers must exist');
@@ -17,22 +17,22 @@ test('inline JavaScript remains syntactically valid', () => {
 });
 
 test('release metadata and trial duration match AppForge V3', () => {
-  assert.match(html, /1\\.6\\.9/);
+  assert.match(html, /1\.6\.9/);
   assert.match(gradle, /versionCode 15/);
-  assert.match(gradle, /versionName '1\\.6\\.9'/);
+  assert.match(gradle, /versionName '1\.6\.9'/);
   assert.match(sw, /mada-courses-v4/);
-  assert.doesNotMatch(html, /72\\s*h|72 heures|72 h/i);
-  assert.match(html, /madaCloudRequest\\('\\/v1\\/trial'/);
-  assert.match(html, /expiresAt:data\\.expiresAt/);
-  assert.doesNotMatch(html, /Date\\.now\\(\\)\\s*\\+\\s*168/);
+  assert.doesNotMatch(html, /72\s*h|72 heures|72 h/i);
+  assert.match(html, /madaCloudRequest\('\/v1\/trial'/);
+  assert.match(html, /expiresAt:data\.expiresAt/);
+  assert.doesNotMatch(html, /Date\.now\(\)\s*\+\s*168/);
 });
 
 test('business guard binds proof to product and installation and enforces server status and 48h grace', () => {
-  assert.match(html, /r\\.productId!==MADA_CLOUD_PRODUCT/);
-  assert.match(html, /r\\.installationId!==installationId/);
-  assert.match(html, /r\\.lastStatusActive!==true/);
-  assert.match(html, /48\\*60\\*60\\*1000/);
-  assert.match(html, /verified>now\\+5\\*60\\*1000/);
+  assert.match(html, /r\.productId!==MADA_CLOUD_PRODUCT/);
+  assert.match(html, /r\.installationId!==installationId/);
+  assert.match(html, /r\.lastStatusActive!==true/);
+  assert.match(html, /48\*60\*60\*1000/);
+  assert.match(html, /verified>now\+5\*60\*1000/);
   assert.match(html, /'exportJSON','exportCSV','exportRaw'/);
 });
 
